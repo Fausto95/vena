@@ -1,0 +1,156 @@
+{
+  "ios": [
+    {
+      "round": 1,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6792,
+      "orderedSources": 6515,
+      "differentOrdering": 277,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62744
+        },
+        "vena": {
+          "calls": 2480,
+          "slots": 46467
+        },
+        "sameCallCount": 1125,
+        "sameSizeSequence": 149,
+        "missingCalls": 33,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19891
+      }
+    },
+    {
+      "round": 2,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6792,
+      "orderedSources": 6515,
+      "differentOrdering": 277,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62744
+        },
+        "vena": {
+          "calls": 2480,
+          "slots": 46467
+        },
+        "sameCallCount": 1125,
+        "sameSizeSequence": 149,
+        "missingCalls": 33,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19891
+      }
+    },
+    {
+      "round": 3,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6792,
+      "orderedSources": 6515,
+      "differentOrdering": 277,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62744
+        },
+        "vena": {
+          "calls": 2480,
+          "slots": 46467
+        },
+        "sameCallCount": 1125,
+        "sameSizeSequence": 149,
+        "missingCalls": 33,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19891
+      }
+    }
+  ],
+  "android": [
+    {
+      "round": 1,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6777,
+      "orderedSources": 6503,
+      "differentOrdering": 274,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62811
+        },
+        "vena": {
+          "calls": 2481,
+          "slots": 46557
+        },
+        "sameCallCount": 1129,
+        "sameSizeSequence": 150,
+        "missingCalls": 32,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19842
+      }
+    },
+    {
+      "round": 2,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6777,
+      "orderedSources": 6503,
+      "differentOrdering": 274,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62811
+        },
+        "vena": {
+          "calls": 2481,
+          "slots": 46557
+        },
+        "sameCallCount": 1129,
+        "sameSizeSequence": 150,
+        "missingCalls": 32,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19842
+      }
+    },
+    {
+      "round": 3,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 0,
+      "normalizedSources": 6777,
+      "orderedSources": 6503,
+      "differentOrdering": 274,
+      "memo": {
+        "stock": {
+          "calls": 2487,
+          "slots": 62811
+        },
+        "vena": {
+          "calls": 2481,
+          "slots": 46557
+        },
+        "sameCallCount": 1129,
+        "sameSizeSequence": 150,
+        "missingCalls": 32,
+        "extraCalls": 26,
+        "absoluteSlotDifference": 19842
+      }
+    }
+  ]
+}

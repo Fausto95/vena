@@ -151,11 +151,6 @@ function transform(source: string, filename: string, opts: Options = {}): Artifa
     }
   }
 
-  if (opts.app === 'expensify')
-    define['process.env.EXPO_PUBLIC_USE_RN_FETCH'] = JSON.stringify(
-      process.env.EXPO_PUBLIC_USE_RN_FETCH ?? '1',
-    )
-
   // Worklets registers late-loaded bundles by an indirect function reference.
   // Leave the runtime dev guard in that package, as Metro retains the factory.
   if (
@@ -181,7 +176,10 @@ function transform(source: string, filename: string, opts: Options = {}): Artifa
     step(
       (oxc ??= require('oxc-transform')).transformSync(filename, code, {
         ...options,
-        define: bundle && (!rc || constants) ? define : undefined,
+        define:
+          bundle && (hasFlow || constants || (!rc && /\b(?:Platform|process)\b/.test(code)))
+            ? define
+            : undefined,
       }),
     )
   }

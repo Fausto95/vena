@@ -7,8 +7,8 @@
       "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6792,
-      "orderedSources": 6348,
-      "differentOrdering": 444,
+      "orderedSources": 6520,
+      "differentOrdering": 272,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -16,13 +16,13 @@
         },
         "vena": {
           "calls": 2480,
-          "slots": 47277
+          "slots": 46467
         },
         "sameCallCount": 1125,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 149,
         "missingCalls": 33,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19845
+        "absoluteSlotDifference": 19891
       }
     },
     {
@@ -32,8 +32,8 @@
       "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6792,
-      "orderedSources": 6348,
-      "differentOrdering": 444,
+      "orderedSources": 6520,
+      "differentOrdering": 272,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -41,13 +41,13 @@
         },
         "vena": {
           "calls": 2480,
-          "slots": 47277
+          "slots": 46467
         },
         "sameCallCount": 1125,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 149,
         "missingCalls": 33,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19845
+        "absoluteSlotDifference": 19891
       }
     },
     {
@@ -57,8 +57,8 @@
       "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6792,
-      "orderedSources": 6348,
-      "differentOrdering": 444,
+      "orderedSources": 6520,
+      "differentOrdering": 272,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -66,13 +66,13 @@
         },
         "vena": {
           "calls": 2480,
-          "slots": 47277
+          "slots": 46467
         },
         "sameCallCount": 1125,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 149,
         "missingCalls": 33,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19845
+        "absoluteSlotDifference": 19891
       }
     }
   ],
@@ -84,8 +84,8 @@
       "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6777,
-      "orderedSources": 6335,
-      "differentOrdering": 442,
+      "orderedSources": 6508,
+      "differentOrdering": 269,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -93,13 +93,13 @@
         },
         "vena": {
           "calls": 2481,
-          "slots": 47358
+          "slots": 46557
         },
         "sameCallCount": 1129,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 150,
         "missingCalls": 32,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19803
+        "absoluteSlotDifference": 19842
       }
     },
     {
@@ -109,8 +109,8 @@
       "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6777,
-      "orderedSources": 6335,
-      "differentOrdering": 442,
+      "orderedSources": 6508,
+      "differentOrdering": 269,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -118,13 +118,13 @@
         },
         "vena": {
           "calls": 2481,
-          "slots": 47358
+          "slots": 46557
         },
         "sameCallCount": 1129,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 150,
         "missingCalls": 32,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19803
+        "absoluteSlotDifference": 19842
       }
     },
     {
@@ -134,8 +134,8 @@
       "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
       "repeatedTargetDifferences": 0,
       "normalizedSources": 6777,
-      "orderedSources": 6335,
-      "differentOrdering": 442,
+      "orderedSources": 6508,
+      "differentOrdering": 269,
       "memo": {
         "stock": {
           "calls": 2487,
@@ -143,13 +143,13 @@
         },
         "vena": {
           "calls": 2481,
-          "slots": 47358
+          "slots": 46557
         },
         "sameCallCount": 1129,
-        "sameSizeSequence": 132,
+        "sameSizeSequence": 150,
         "missingCalls": 32,
         "extraCalls": 26,
-        "absoluteSlotDifference": 19803
+        "absoluteSlotDifference": 19842
       }
     }
   ]

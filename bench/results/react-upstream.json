@@ -3,11 +3,11 @@
   "mode": "infer",
   "fixtures": 2196,
   "withUpstreamCache": 1303,
-  "sameCacheSizes": 204,
-  "differentCacheSizes": 334,
-  "missed": 731,
+  "sameCacheSizes": 218,
+  "differentCacheSizes": 321,
+  "missed": 730,
   "upstreamUncached": 893,
-  "additional": 227,
+  "additional": 232,
   "unsupported": 43,
   "invalidOutput": 0
 }

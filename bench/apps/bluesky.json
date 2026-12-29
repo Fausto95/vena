@@ -1,0 +1,18 @@
+{
+  "aliases": {
+    "crypto": "./src/platform/crypto.ts"
+  },
+  "emptyModules": [
+    {
+      "request": "^@sentry(?:-internal)?/(?:replay|feedback)"
+    },
+    {
+      "from": "/@sentry/browser/",
+      "request": "/feedback(?:Sync|Async)"
+    },
+    {
+      "from": "/@sentry/core/",
+      "request": "/(?:mcp-server|integrations/(?:http|express|postgresjs|requestdata|consola|spanStreaming)|tracing/(?:vercel-ai|openai|anthropic-ai|google-genai|langchain|langgraph)|utils/ai)(?:/|\\.js|$)"
+    }
+  ]
+}

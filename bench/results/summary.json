@@ -2,27 +2,27 @@
   "seconds": {
     "ios": {
       "samples": [
-        0.87206,
-        1.56295,
-        1.20475
+        0.86943,
+        1.48046,
+        1.3699
       ],
-      "slowest": 1.56295,
+      "slowest": 1.48046,
       "underOneSecond": 1,
       "metro": 31.61892,
-      "vena": 1.20475,
-      "deltaPct": -96.19
+      "vena": 1.3699,
+      "deltaPct": -95.67
     },
     "android": {
       "samples": [
-        1.30221,
-        1.31084,
-        1.32944
+        1.82258,
+        0.66672,
+        1.49859
       ],
-      "slowest": 1.32944,
-      "underOneSecond": 0,
+      "slowest": 1.82258,
+      "underOneSecond": 1,
       "metro": 31.98847,
-      "vena": 1.31084,
-      "deltaPct": -95.9
+      "vena": 1.49859,
+      "deltaPct": -95.32
     }
   },
   "parity": {

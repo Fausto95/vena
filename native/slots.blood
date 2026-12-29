@@ -8,6 +8,23 @@ fn Module.rank(mut m:Module, slot:u64, position:u64) {
     if m.ranks[slot]>position { m.ranks[slot]=position }
 }
 
+// The JSX transform can move a computed value before the element that
+// consumes it. Conditional arms and nested callbacks execute on separate
+// control-flow paths. Preserve their local evaluation order.
+struct ReadOrder { render_end:u64=0, deferred_end:u64=0, branch_end:u64=0 }
+
+fn ReadOrder.visit(mut order:ReadOrder,w:Words,i:u64) {
+    if i<order.deferred_end || i<order.branch_end { return }
+    let k=w.k(i)
+    if k==5 || (k=='{' && w.ts[i].function_body && w.k(i-1)!=5) {
+        let end=w.closure_end(i)
+        if i<order.render_end { order.deferred_end=end }
+        else { order.render_end=end }
+    } else if k=='?' || k==9 || ((k=='&' || k=='|') && w.k(i+1)==k) {
+        order.branch_end=w.until(i,w.end)
+    }
+}
+
 // A computed prop can be hoisted ahead of element creation by the
 // React transform. Ignore expressions inside deferred callbacks.
 fn Words.component_use(w:Words,i:u64) -> u64 {
@@ -19,17 +36,82 @@ fn Words.component_use(w:Words,i:u64) -> u64 {
             return w.ts[i+1].pair
         }
     }
+    // A plain prop read stays on the object being constructed. When the
+    // compiler lifts sibling values (callbacks, styles, computed children)
+    // their imports are visited before these reads.
+    let object=w.ts[i].parent
+    if object>2 && w.k(object)=='{' && (w.k(i-1)==':' || w.shorthand(i)) {
+        let open=w.ts[object].parent
+        let last=i+1
+        while w.k(last)=='.' && w.k(last+1)==1 { last+=2 }
+        if open>1 && w.k(open)=='(' && (w.k(last)==',' || w.k(last)=='}') {
+            if w.hook_name(open-1) && object==open+1 && w.split_options(object,i) {
+                return w.ts[object].pair
+            }
+            if w.jsx_call(open-1) && object==open+3 && w.k(open+1)==1 &&
+               w.jsx_materialized(open+1) { return w.ts[open].pair+1 }
+        }
+    }
     if i<3 || w.k(i-1)!='(' || !w.jsx_call(i-2) { return i }
+    if w.jsx_materialized(i) { return w.ts[i-1].pair }
+    i
+}
+
+// A single callback alongside a constant import can be cached together
+// with its options. Independent inputs allow a separate callback region.
+// Concise methods stay attached to their receiver.
+fn Words.split_options(w:Words,object:u64,read:u64) -> bool {
+    let j=object+1
+    let others=0u64
+    let callback=false
+    while j<w.ts[object].pair {
+        if w.k(j)=='(' && w.ts[w.after(j)].function_body { return false }
+        if w.k(j)==5 { callback=true }
+        if (w.k(j-1)==',' || j==object+1) && j!=read && !(w.k(j+1)==':' && j+2==read) {
+            let value=if w.k(j+1)==':' { j+2 } else { j }
+            let literal=w.k(value)==3 || w.k(value)==4 || w.is_at(value,"true") || w.is_at(value,"false") || w.is_at(value,"null")
+            let constant_array=w.k(value)=='[' && w.k(value+1)==3 && w.k(value+2)==']'
+            let call=w.k(value)==1 && w.k(value+1)=='(' && w.k(value+2)==')' && w.k(value+3)!=5
+            // Evaluating a member before constructing a nested argument
+            // materializes its receiver ahead of the later callbacks.
+            if j>read && !callback && w.dot(read+1) && w.k(value)==1 && !w.is_at(value,"async") &&
+               w.k(value+1)=='(' && w.k(value+2)=='{' && w.k(value+4)==':' &&
+               w.dot(value+6) { return false }
+            if !literal && !constant_array && !call { others+=1 }
+        }
+        j=w.after(j)
+    }
+    !callback || others>1
+}
+
+// A projection over a module-level array does not by itself require
+// separating the parent element from its other static props.
+fn Words.static_list(w:Words,read:u64) -> bool {
+    let i=1u64
+    while i<read {
+        if w.is_at(i,"const") && w.is_at(i+1,w.name(read)) && w.k(i+2)=='=' && w.k(i+3)=='[' { return true }
+        i=w.after(i)
+    }
+    false
+}
+
+fn Words.jsx_materialized(w:Words,i:u64) -> bool {
     let close=w.ts[i-1].pair
     let j=i+1
     while j<close {
         let stop=w.closure_end(j)
         if stop>j { j=stop; continue }
-        if w.k(j)==1 && w.k(j+1)=='(' && !w.jsx_call(j) && !w.hook_name(j) { return close }
-        if w.k(j)=='[' && w.k(j-1)==':' && w.is_at(j-2,"style") { return close }
+        if w.k(j)==1 && w.k(j+1)=='(' && !w.jsx_call(j) && !w.hook_name(j) {
+            if w.is_at(j,"map") && w.dot(j-1) && w.k(j-2)==1 && w.static_list(j-2) {
+                j=w.after(j+1)
+                continue
+            }
+            return true
+        }
+        if w.k(j)=='[' && w.k(j-1)==':' && w.is_at(j-2,"style") { return true }
         j+=1
     }
-    i
+    false
 }
 
 // Inline-requires moves simple module-scope aliases to their first read.

@@ -2,58 +2,58 @@
   "portable": [
     {
       "round": 1,
-      "warmMs": 92.08,
-      "editMs": 75.84
+      "warmMs": 88.11,
+      "editMs": 80.98
     },
     {
       "round": 2,
-      "warmMs": 76.04,
-      "editMs": 78.54
+      "warmMs": 76.05,
+      "editMs": 77.43
     },
     {
       "round": 3,
-      "warmMs": 75.73,
-      "editMs": 78.45
+      "warmMs": 75.54,
+      "editMs": 77.81
     },
     {
       "round": 4,
-      "warmMs": 76.69,
-      "editMs": 79.83
+      "warmMs": 75.69,
+      "editMs": 77.74
     },
     {
       "round": 5,
-      "warmMs": 76.04,
-      "editMs": 80.65
+      "warmMs": 74.36,
+      "editMs": 79.42
     }
   ],
   "expo": [
     {
       "platform": "ios",
       "modules": 7816,
-      "sha256": "92cb3da1f9df6c64d2da54620e70723914eafd8109850a154ed899ff96e3df19",
+      "sha256": "de8c822b1e5983b818feca6377e1fb41ae60aa9e6406bda4644b7a6f33f9e28a",
       "times": [
-        72.76,
-        68.24,
-        64.81,
-        66.52,
-        64.85
+        66.16,
+        63.11,
+        62.34,
+        63.09,
+        62.84
       ]
     },
     {
       "platform": "android",
       "modules": 7808,
-      "sha256": "386ad2bad47d2ad1447178dee6e9b2f9e897c2f366ccd5294a8b7ea908be8700",
+      "sha256": "c1445b79faf7e88b934f2ef45ff67ec11f46cc831fdbfc94ca70059deca92067",
       "times": [
-        63.04,
-        64.62,
-        61.7,
-        62.48,
-        62.58
+        64.73,
+        63.78,
+        63.2,
+        64.25,
+        63.64
       ]
     }
   ],
   "portableCold": {
-    "ms": 157.06,
+    "ms": 161.74,
     "modules": 1001,
     "hits": 0,
     "blood": 1001,

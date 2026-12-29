@@ -9,6 +9,9 @@ interface Settings {
   expo?: boolean
   reactCompiler?: boolean
   aliases?: Record<string, string>
+  emptyModules?: { from?: string; request: string }[]
+  importForwarding?: import('./types').Options['importForwarding']
+  publicEnvDefaults?: Record<string, string>
   sourceExts?: string[]
   assetExts?: string[]
   routerRoot?: string
@@ -48,7 +51,12 @@ function expoConfig(root: string): ExpoConfig {
 
 // Only expose public client values to the compiler. Keep configuration local
 // to this build, including when a dev session reloads an edited env file.
-function publicEnvironment(root: string, refresh: boolean, env = process.env) {
+function publicEnvironment(
+  root: string,
+  refresh: boolean,
+  env = process.env,
+  defaults?: Record<string, string>,
+) {
   const values: Record<string, string> = {}
   if (env.EXPO_NO_CLIENT_ENV_VARS === '1') return values
 
@@ -58,6 +66,7 @@ function publicEnvironment(root: string, refresh: boolean, env = process.env) {
     }
   }
 
+  if (defaults) collect(defaults)
   if (env.EXPO_NO_DOTENV !== '1') {
     const mode = refresh ? 'development' : 'production'
     for (const name of ['.env', '.env.' + mode, '.env.local', '.env.' + mode + '.local']) {
@@ -78,19 +87,11 @@ function loadProject(root: string, platform: string) {
   const installed = (name: string) => resolveFrom(app, name + '/package.json')
   const rn = installed('react-native')
   const expoPackage = installed('expo')
-  const expensify =
-    pkg.name === 'new.expensify' && isFile(path.join(root, 'config/repack/expoVirtualEnv.ts'))
-  const bluesky = pkg.name === 'bsky.app' && isFile(path.join(root, 'src/platform/crypto.ts'))
-
   const expo =
     settings.expo ??
     !!(
       expoPackage &&
-      (pkg.dependencies?.expo ||
-        pkg.devDependencies?.expo ||
-        pkg.main?.startsWith('expo') ||
-        bluesky ||
-        expensify)
+      (pkg.dependencies?.expo || pkg.devDependencies?.expo || pkg.main?.startsWith('expo'))
     )
   const configExpo = expo ? expoConfig(root) : {}
   const router = configExpo.plugins?.find(
@@ -219,8 +220,6 @@ function loadProject(root: string, platform: string) {
     extensions,
     routerRoot,
     tsconfig,
-    expensify,
-    bluesky,
   }
   return project
 }

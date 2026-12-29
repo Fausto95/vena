@@ -2,6 +2,7 @@
 import assert = require('node:assert/strict')
 import { once } from 'node:events'
 import fs = require('node:fs')
+import http = require('node:http')
 import os = require('node:os')
 import path = require('node:path')
 import { test } from 'node:test'
@@ -110,6 +111,34 @@ test(
       update.launchAsset.url.startsWith('http://' + host + '/index.bundle?platform=android&'),
     )
     assert.ok(!JSON.stringify(update).includes('test-only'))
+    const status = (authority: string, route = '/status') =>
+      new Promise<number | undefined>((resolve, reject) => {
+        http
+          .get('http://' + host + route, { headers: { Host: authority } }, (res) => {
+            res.resume()
+            resolve(res.statusCode)
+          })
+          .on('error', reject)
+      })
+    assert.equal(await status(host), 200)
+    assert.equal(await status('localhost'), 200)
+    assert.equal(await status('127.0.0.1:1'), 403)
+    assert.equal(await status('localhost.invalid'), 403)
+    assert.equal(await status('example.org', '/'), 403)
+    assert.equal(await status('example.org', '/index.bundle'), 403)
+    assert.equal(await status(host, '/index.bundle?platform=web'), 400)
+    assert.equal(await status(host, '/assets/%ff'), 400)
+    assert.equal((await fetch(url, { headers: { Origin: 'https://example.org' } })).status, 403)
+    const blocked = new WebSocket('ws://' + host + '/hot', { headers: { Host: 'example.org' } })
+    const [denied] = await once(blocked, 'error')
+    assert.match(denied.message, /403/)
+
+    fs.writeFileSync('fault.ts', 'export const invalid = ;')
+    const failed = await fetch('http://' + host + '/fault.bundle')
+    assert.equal(failed.status, 500)
+    assert.equal(((await failed.json()) as { type: string }).type, 'TransformError')
+    fs.writeFileSync('fault.ts', 'export const valid = 1')
+    assert.equal(await status(host, '/fault.bundle'), 200)
     const response = await fetch(url)
     const js = await response.text()
     assert.equal(response.status, 200, js.slice(0, 800))
@@ -118,6 +147,18 @@ test(
     assert.ok(js.includes('const answer=42;exports.answer=answer;'))
     const asset = await fetch('http://' + host + '/assets/sound.mp3?platform=ios')
     assert.equal(await asset.text(), 'registered-media')
+    fs.unlinkSync('sound.mp3')
+    assert.equal((await fetch('http://' + host + '/assets/sound.mp3?platform=ios')).status, 500)
+    // Opening a directory succeeds on Unix, but reading it fails inside
+    // the same pipeline used for bundles and maps. The server must survive.
+    fs.mkdirSync('sound.mp3')
+    try {
+      await assert.rejects(status(host, '/assets/sound.mp3?platform=ios'), { code: 'ECONNRESET' })
+      assert.equal(await status(host), 200)
+    } finally {
+      fs.rmdirSync('sound.mp3')
+    }
+    fs.writeFileSync('sound.mp3', 'registered-media')
     const unknown = await fetch('http://' + host + '/assets/package.json')
     assert.equal(unknown.status, 404)
 

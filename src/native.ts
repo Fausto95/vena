@@ -248,20 +248,16 @@ function rewrite(
     (platform === 'ios' ? 16 : platform === 'android' ? 32 : 0) |
     (mapped ? 64 : 0) |
     (hooks ? 128 : 0)
-  const alias =
-    !options.lazySource &&
-    options.aliasRoot &&
-    file.startsWith(options.aliasRoot) &&
-    code.includes('#/')
-      ? file.slice(options.aliasRoot.length)
-      : ''
+  const alias = options.lazySource
+    ? undefined
+    : options.aliasPaths?.find(({ root, prefix }) => file.startsWith(root) && code.includes(prefix))
   const input = Buffer.from(
     '\0' +
       file +
       '\0' +
       workletDir +
       '\0' +
-      (alias ? alias + '\0' : '') +
+      (alias ? alias.prefix + '\0' + file.slice(alias.root.length) + '\0' : '') +
       (options.lazySource ? options.lazySource + '\0' : hooks ? options.original + '\0' : '') +
       code,
   )

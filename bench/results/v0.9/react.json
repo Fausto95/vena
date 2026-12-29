@@ -1,0 +1,8 @@
+{
+  "react": "19.3.0",
+  "renderer": "19.3.0",
+  "renders": 12,
+  "stableList": true,
+  "matchingUpdates": true,
+  "stableCallback": true
+}

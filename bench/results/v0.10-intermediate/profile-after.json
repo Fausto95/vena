@@ -1,0 +1,46 @@
+{
+  "ios": {
+    "runs": 3,
+    "medianColdMs": 1851.73,
+    "graphMs": 1422.68,
+    "resolutionInsideGraphMs": 751.37,
+    "orderAndCleanupMs": 18.6,
+    "serializeMs": 45.46,
+    "writeAndHashMs": 86.73,
+    "cumulativeWorkerMs": {
+      "read": 1232.39,
+      "transform": 6258.94,
+      "stages": {
+        "preprocess": 322.19,
+        "worklets": 380.25,
+        "syntax": 2012.9,
+        "modulesAndReact": 1247.86,
+        "maps": 465.61
+      }
+    },
+    "compilerInvocations": 2650,
+    "memoizedModules": 1175
+  },
+  "android": {
+    "runs": 3,
+    "medianColdMs": 1682.76,
+    "graphMs": 1426.98,
+    "resolutionInsideGraphMs": 776.27,
+    "orderAndCleanupMs": 23.4,
+    "serializeMs": 57.74,
+    "writeAndHashMs": 96.37,
+    "cumulativeWorkerMs": {
+      "read": 1229.34,
+      "transform": 6839.68,
+      "stages": {
+        "preprocess": 406.43,
+        "worklets": 524.28,
+        "syntax": 2131.56,
+        "modulesAndReact": 1540.12,
+        "maps": 634.56
+      }
+    },
+    "compilerInvocations": 2651,
+    "memoizedModules": 1178
+  }
+}

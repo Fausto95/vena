@@ -39,13 +39,13 @@ Open `exp://127.0.0.1:8139` in Expo Go for SDK 52 on an iOS simulator. On an And
 
 ## Cold builds
 
-On an Apple M3 Pro, all 60 Bluesky CLI builds in the latest series finished in under a second. Five of six separate runs that wrote graph audits exceeded one second.
+On an Apple M3 Pro, 59 of 60 ordinary Bluesky CLI builds in the latest series finished in under a second. Two of the six separate builds that also wrote graph audits finished under a second.
 
 | Production JavaScript + source map | iOS median | Android median |
 | :--- | ---: | ---: |
-| Bluesky CLI, 30 builds per platform | 610 ms | 613 ms |
-| Bluesky with graph audit, 3 builds per platform | 1.205 s | 1.311 s |
-| Expensify with graph audit, 3 builds per platform | 1.286 s | 1.284 s |
+| Bluesky CLI, 30 builds per platform | 658 ms | 632 ms |
+| Bluesky with graph audit, 3 builds per platform | 1.370 s | 1.499 s |
+| Expensify with graph audit, 3 builds per platform | 1.151 s | 1.133 s |
 
 These timings exclude Hermes bytecode generation. [See the setup and all samples](BENCHMARKS.md).
 

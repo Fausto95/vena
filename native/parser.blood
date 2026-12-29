@@ -13,6 +13,7 @@ struct Parser {
     previous: u64 = 0
     depth: u64 = 0
     data_only: bool = true
+    require_data: bool = false
     typed: bool = false
     jsx: bool = false
     esm: bool = false
@@ -245,6 +246,7 @@ fn Parser.binding(mut p: Parser, expose: bool) fails { Skip } {
 
 fn Parser.module_body(mut p: Parser) fails { Skip } {
     while p.tok.kind != .End {
+        if p.require_data && !p.data_only { fail .Unsupported }
         if p.eat(";") { continue }
         if p.at("import") {
             p.esm = true
@@ -261,6 +263,7 @@ fn Parser.module_body(mut p: Parser) fails { Skip } {
                 let _ = p.eat(";")
                 continue
             }
+            if p.require_data { fail .Unsupported }
             p.data_only = false
             if p.at("{") || p.at("*") {
                 p.named_import()?

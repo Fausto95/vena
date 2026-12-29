@@ -1,7 +1,8 @@
 {
   "react": "19.3.0",
   "renderer": "19.3.0",
-  "renders": 12,
+  "renders": 15,
+  "matchingEffects": true,
   "stableList": true,
   "matchingUpdates": true,
   "stableCallback": true

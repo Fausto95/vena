@@ -423,7 +423,7 @@ test('project aliases and relative imports share a slot only inside the alias ro
   const result = modulePass(
     '/app/src/navigation/ui.ts',
     "import {v} from '#/lib/v';import {w} from '../lib/v';import '../../outside';export const x=v+w",
-    { aliasRoot: '/app/src/', bundle: true, expo: true },
+    { aliasPaths: [{ root: '/app/src/', prefix: '#/' }], bundle: true, expo: true },
   )
   assert.deepEqual(result.deps, ['../../outside', '#/lib/v'])
   assert.equal(result.code.match(/_vDeps\[1\]/g)?.length, 2)
@@ -632,4 +632,94 @@ test('Imports left without a read initialize once in their original position', (
     },
   })
   assert.deepEqual(calls, ['plugin', 'after', 'lazy'])
+})
+
+test('Conditional and deferred JSX maintain local dependency order', () => {
+  for (const expression of [
+    'ok && <Panel color={color()}/>',
+    'ok ? <Panel color={color()}/> : null',
+    'items.map(()=><Panel color={color()}/>)',
+  ]) {
+    const out = transform(
+      "import {Panel} from 'ui';import {color} from 'theme';export function Page({ok,items}){return " +
+        expression +
+        '}',
+      '/app/index.tsx',
+      { bundle: true, expo: true },
+    )
+    assert.ok(out.deps.indexOf('ui') >= 0 && out.deps.indexOf('ui') < out.deps.indexOf('theme'))
+  }
+})
+
+test('The compiler runtime precedes default parameter reads only in compiled scopes', () => {
+  const result = transform(
+    "import {fallback} from 'values';export function View({x=fallback}){return <i value={x}/>}",
+    '/app/index.tsx',
+    { bundle: true, expo: true },
+  )
+  assert.ok(result.deps.indexOf('react/compiler-runtime') < result.deps.indexOf('values'))
+  const disabled = transform(
+    "import {useData} from 'service';import {load} from 'query';export function useList(id){'use no memo';return useData({fetch:()=>load(id)})}",
+    '/app/data.ts',
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(disabled.deps, ['service', 'query'])
+})
+
+test('Re-export getters precede namespace initialization', () => {
+  const mod = modulePass(
+    '/app/index.js',
+    "import * as Items from 'all';export {Items};export {named} from 'store'",
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(mod.deps, ['store', 'all'])
+})
+
+test('A single options object stays in source order before its consumer', () => {
+  const mod = transform(
+    "import {limit} from 'limits';import {useQuery} from 'service';import {load} from 'query';export function useList(id){return useQuery({limit, run:()=>load(id)})}",
+    '/app/index.ts',
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(mod.deps, ['react/compiler-runtime', 'limits', 'query', 'service'])
+})
+
+test('Independent callback dependencies precede plain options and their consumer', () => {
+  const mod = transform(
+    "import {limit} from 'limits';import {useQuery} from 'service';import {load} from 'query';export function useList(id,page){return useQuery({limit, page, run:()=>load(id)})}",
+    '/app/index.ts',
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(mod.deps, ['react/compiler-runtime', 'query', 'limits', 'service'])
+})
+
+test('Static keys and nested projections preserve the earlier options receiver', () => {
+  for (const key of ['["items"]', 'make({id:props.id})', 'make()']) {
+    const mod = transform(
+      'import {useSearch} from "lib";import {timeout} from "configs";import {load} from "network";export function useResults(props={}){return useSearch({delay:timeout.ms, key:' +
+        key +
+        ', load:async ()=>load(props.id)})}',
+      '/app/index.ts',
+      { bundle: true, expo: true },
+    )
+    assert.deepEqual(mod.deps, ['react/compiler-runtime', 'configs', 'network', 'lib'])
+  }
+})
+
+test('A module-level list projection keeps static props ahead of its children', () => {
+  const mod = transform(
+    'import {Panel} from "ui"; import {style} from "theme";import {Text} from "text"; const names=["A"];export function Items(){return <Panel style={style.box}><Text/>{names.map(n=><li>{n}</li>)}</Panel>}',
+    '/app/index.tsx',
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(mod.deps, ['react/jsx-runtime', 'react/compiler-runtime', 'ui', 'theme', 'text'])
+})
+
+test('Flow default imports used only as types do not force eager initialization', () => {
+  const result = transform(
+    "// @flow\nimport Model, {build} from './factory';import Widget from './widget'; export function display(x:Model){return new Widget(build(x))}",
+    '/app/node_modules/lib/index.js',
+    { bundle: true, expo: true },
+  )
+  assert.deepEqual(result.deps, ['./widget', './factory'])
 })

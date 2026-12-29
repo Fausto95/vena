@@ -102,6 +102,49 @@ async function exerciseList(disable) {
   return values
 }
 
+async function exerciseMemo(disable) {
+  const source = [
+    "import {useMemo,useCallback,useEffect} from 'react'",
+    'export function Card({n,title}) {',
+    disable ? '"use no memo";' : '',
+    'const item = useMemo(()=>({value:n}),[n])',
+    'const read = useCallback(()=>item,[item])',
+    'useEffect(()=>{track(n)},[n])',
+    'return <panel read={read} title={title}/>',
+    '}',
+  ].join('\n')
+  const out = transform(source, '/probe/card.tsx', { bundle: true, expo: true })
+  assert.equal(out.deps.includes('react/compiler-runtime'), !disable)
+  if (!disable) assert.doesNotMatch(out.code, /\["use(?:Memo|Callback)"\]/)
+  const exports = {}
+  const effects = []
+  compileFunction(out.code, ['require', 'exports', '_vDeps', 'track'])(
+    app,
+    exports,
+    out.deps,
+    (n) => effects.push(n),
+  )
+  const el = (n, title) => React.createElement(exports.Card, { n, title })
+  let root
+  const values = []
+  const read = () => {
+    const props = root.root.findByType('panel').props
+    values.push([props.title, props.read().value])
+    return props.read
+  }
+  await React.act(async () => {
+    root = renderer.create(el(1, 'A'))
+  })
+  const first = read()
+  await React.act(async () => root.update(el(1, 'B')))
+  assert.equal(read(), first)
+  await React.act(async () => root.update(el(2, 'B')))
+  assert.notEqual(read(), first)
+  assert.deepEqual(effects, [1, 2])
+  await React.act(async () => root.unmount())
+  return values
+}
+
 async function run() {
   const control = await exercise(true)
   const optimized = await exercise(false)
@@ -110,12 +153,16 @@ async function run() {
   const list = await exerciseList(false)
   assert.deepEqual(list, await exerciseList(true))
   assert.deepEqual(list.at(-1), ['B', 4, ['three']])
+  const memo = await exerciseMemo(false)
+  assert.deepEqual(memo, await exerciseMemo(true))
+  assert.deepEqual(memo.at(-1), ['B', 2])
   console.log(
     JSON.stringify(
       {
         react: React.version,
         renderer: renderer.version,
-        renders: optimized.length + list.length,
+        renders: optimized.length + list.length + memo.length,
+        matchingEffects: true,
         stableList: true,
         matchingUpdates: true,
         stableCallback: true,

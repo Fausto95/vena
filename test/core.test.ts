@@ -11,7 +11,8 @@ import { AnyMap, originalPositionFor } from '@jridgewell/trace-mapping'
 import { transform } from '../src/compiler'
 import native = require('../src/native')
 import { buildPortable } from '../src/portable'
-import { publicEnvironment } from '../src/project'
+import { loadProject, publicEnvironment } from '../src/project'
+import { resolver } from '../src/resolver'
 
 function fixture(t: import('node:test').TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vena-test-'))
@@ -53,6 +54,17 @@ test('Expo inlines only public keys and respects local and process overrides', (
     EXPO_PUBLIC_SITE: 'shell',
     EXPO_PUBLIC_MODE: 'common',
   })
+  const defaults = {
+    EXPO_PUBLIC_SITE: 'from-config',
+    EXPO_PUBLIC_FETCH: '1',
+    PRIVATE_TOKEN: 'never-inline',
+  }
+  assert.deepEqual(publicEnvironment(root, false, {}, defaults), {
+    EXPO_PUBLIC_SITE: 'local-release',
+    EXPO_PUBLIC_MODE: 'release',
+    EXPO_PUBLIC_FETCH: '1',
+  })
+  assert.deepEqual(publicEnvironment(root, false, { EXPO_NO_CLIENT_ENV_VARS: '1' }, defaults), {})
   assert.deepEqual(publicEnvironment(root, false, { EXPO_NO_DOTENV: '1' }), {})
   assert.deepEqual(
     publicEnvironment(root, false, { EXPO_NO_CLIENT_ENV_VARS: '1', EXPO_PUBLIC_SITE: 'disabled' }),
@@ -298,4 +310,118 @@ test('The byte linker accepts typed arrays transferred by workers and preserves 
   const bytes = native.link([{ id: 4, code, table }], true, true, 'head\n', 'tail')
   const expected = native.link([{ id: 4, code: text, table }], true, false, 'head\n', 'tail')
   assert.equal(bytes.toString('utf8'), expected)
+})
+
+test('Project names do not override configured aliases, TypeScript paths or platform order', (t) => {
+  const { root: temp, write } = fixture(t)
+  const root = fs.realpathSync(temp)
+  for (const name of ['src/platform', 'config/repack', 'local', 'shared'])
+    fs.mkdirSync(path.join(root, name), { recursive: true })
+  write('src/platform/crypto.ts', '')
+  write('config/repack/expoVirtualEnv.ts', '')
+  write('local/crypto.ts', '')
+  write('local/env.ts', '')
+  write('shared/value.ios.ts', '')
+  write('shared/value.android.ts', '')
+  write('local/override.ts', '')
+  write(
+    'base.json',
+    JSON.stringify({
+      compilerOptions: {
+        moduleSuffixes: ['.android', '.ios', '.native', ''],
+        paths: {
+          '#/*': ['./shared/*'],
+          '@shared/*': ['./absent/*', './shared/*'],
+          crypto: ['./src/platform/crypto.ts'],
+        },
+      },
+    }),
+  )
+  write('tsconfig.json', JSON.stringify({ extends: './base.json' }))
+  write(
+    'vena.config.json',
+    JSON.stringify({
+      aliases: {
+        crypto: './local/crypto',
+        'expo/virtual/env': './local/env',
+        '#/override': './local/override',
+      },
+    }),
+  )
+  for (const name of ['example', 'bsky.app', 'new.expensify']) {
+    write('package.json', JSON.stringify({ name }))
+    for (const platform of ['ios', 'android']) {
+      const project = loadProject(root, platform)
+      const { find } = resolver(root, platform, project)
+      const entry = path.join(root, 'index.ts')
+      assert.equal(find(entry, 'crypto'), path.join(root, 'local/crypto.ts'))
+      assert.equal(find(entry, 'expo/virtual/env'), path.join(root, 'local/env.ts'))
+      assert.equal(find(entry, '#/override'), path.join(root, 'local/override.ts'))
+      for (const spec of ['#/value', '@shared/value']) {
+        assert.equal(find(entry, spec), path.join(root, 'shared/value.' + platform + '.ts'))
+      }
+    }
+  }
+})
+
+test('More specific path and alias rules cannot redirect relative imports', (t) => {
+  const { root: temp, write } = fixture(t)
+  const root = fs.realpathSync(temp)
+  write('package.json', '{}')
+  for (const dir of ['src', 'lib']) {
+    fs.mkdirSync(path.join(root, dir))
+    write(dir + '/sibling.ts', '')
+    write(dir + '/other.ts', '')
+  }
+  write('override.ts', '')
+  write(
+    'tsconfig.json',
+    JSON.stringify({
+      compilerOptions: { paths: { '@src/*': ['./src/*'], '@src/sibling': ['./override'] } },
+    }),
+  )
+  write(
+    'vena.config.json',
+    JSON.stringify({ aliases: { '@lib': './lib', '@lib/sibling': './override' } }),
+  )
+  const { find, aliasPaths } = resolver(root, 'ios', loadProject(root, 'ios'))
+  for (const dir of ['src', 'lib']) {
+    const file = path.join(root, dir, 'index.ts')
+    const result = transform(
+      "import './sibling'; import '@" + dir + "/other'; import '@" + dir + "/sibling'",
+      file,
+      { aliasPaths, bundle: true, expo: true },
+    )
+    assert.deepEqual(
+      result.deps.map((d) => find(file, d)),
+      [
+        path.join(root, dir, 'sibling.ts'),
+        path.join(root, dir, 'other.ts'),
+        path.join(root, 'override.ts'),
+      ],
+    )
+  }
+})
+
+test('An empty module rule is scoped to its requesting package', (t) => {
+  const { root: temp, write } = fixture(t)
+  const root = fs.realpathSync(temp)
+  write('package.json', '{}')
+  write('feature.ts', 'export const enabled=true')
+  write(
+    'vena.config.json',
+    JSON.stringify({
+      aliases: { feature: './feature' },
+      emptyModules: [{ from: '/optional/', request: '^feature$' }],
+    }),
+  )
+  const request = path.join(root, 'optional', 'index.ts')
+  const project = loadProject(root, 'ios')
+  const lookup = resolver(root, 'ios', project)
+  assert.equal(lookup.find(path.join(root, 'index.ts'), 'feature'), path.join(root, 'feature.ts'))
+  assert.throws(() => lookup.find(request, 'feature'), /empty module/)
+  const empty = path.join(root, 'node_modules/metro-runtime/src/modules/empty-module.js')
+  fs.mkdirSync(path.dirname(empty), { recursive: true })
+  fs.writeFileSync(empty, '')
+  assert.equal(lookup.find(request, 'feature'), empty)
 })

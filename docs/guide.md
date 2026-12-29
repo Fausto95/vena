@@ -51,7 +51,17 @@ Use an optional `vena.config.json` in the app root for overrides. For example, a
 }
 ```
 
-The other settings are `expo`, `routerRoot` and `sourceExts`. The latter extends resolution and requires syntax the compiler understands. React memoization is enabled for production first-party code when the installed React exposes `react/compiler-runtime`. The per-function opt-out is `"use no memo"`. Worklet extraction requires a compatible native Worklets Oxc plugin. Bluesky and Expensify retain their project-specific handling for Sentry, aliases, forwarded Worklets imports and Expo environment setup.
+For bare imports, the longest matching `aliases` key wins. Relative targets start at the app root. For first-party imports without an alias, Vena checks `tsconfig.json` or `jsconfig.json`, including inherited paths, wildcard patterns, fallback targets and `baseUrl`. It selects the platform variant after expanding the path, even if `moduleSuffixes` lists both platforms.
+
+Additional settings include `expo`, `routerRoot` and `sourceExts`. Extra extensions require syntax the compiler understands. React memoization is enabled for production first-party code when the installed React exposes `react/compiler-runtime`. The per-function opt-out is `"use no memo"`.
+
+| Setting | Behavior |
+| --- | --- |
+| `emptyModules` | Each rule has a `request` regex and an optional `from` regex for the importer path. Matching requests resolve to an empty module before alias expansion. |
+| `publicEnvDefaults` | Supplies fallback strings for `EXPO_PUBLIC_*` keys. Files and shell variables take priority. |
+| `importForwarding` | Passes `moduleNames` and `relativePaths` to a compatible native Worklets Oxc plugin. |
+
+The benchmark setup scripts copy the [Bluesky](../bench/apps/bluesky.json) and [Expensify](../bench/apps/expensify.json) settings into each checkout as `vena.config.json` only if that file is absent. Existing checkouts can rerun setup or copy the corresponding file. Package names have no effect on the resolver.
 
 ## Native build scripts
 
@@ -85,6 +95,8 @@ The worker invokes the adapter on real source files before the normal compiler. 
 ## Development server
 
 The development server binds to loopback. It accepts `/index.bundle?platform=ios`, explicit local entries and Expo's virtual entry. It serves registered assets, maps and WebSocket updates for local edits. `--snapshot` opts into checking previous outputs and input stamps for single-root apps. Builds with exported assets, callbacks or virtual inputs may bypass snapshot reuse. All cold measurements disable snapshots.
+
+HTTP requests and WebSocket upgrades require a loopback `Host` (`localhost`, `127.0.0.1` or `[::1]`). If a port is included it must match the server. An `Origin` header must also identify a loopback address. Vena returns 403 for blocked requests, 400 for malformed requests and 500 with a JSON error for build failures. If a stream fails after output starts, Vena closes that response. Subsequent requests can retry.
 
 Within a live session, Vena checks the inode, change time, modification time and size of each source before reusing a transform. It resolves graph edges again and rebuilds virtual modules and assets. Custom Metro configurations and source adapters disable this cache. The `X-Vena-Reused` response header reports the number of transforms reused.
 

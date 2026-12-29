@@ -4,6 +4,7 @@ import fs = require('node:fs')
 import http = require('node:http')
 import os = require('node:os')
 import path = require('node:path')
+import { pipeline } from 'node:stream/promises'
 
 import { WebSocket, WebSocketServer } from 'ws'
 
@@ -17,10 +18,40 @@ type Session = {
   schedule(update: boolean): Promise<{ output: string; revisionId: string; reused: number }>
 }
 
+class RequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+// Check the authority before serving anything, including status and upgrades.
+// The browser sets Host even for requests that carry no Origin header.
+function allowed(req: http.IncomingMessage) {
+  const { host, origin } = req.headersDistinct
+  if (host?.length !== 1 || (origin && origin.length !== 1)) return false
+  const match = /^(localhost|127\.0\.0\.1|\[::1\])(?::([1-9]\d{0,4}))?$/i.exec(host[0])
+  if (!match || (match[2] && Number(match[2]) !== req.socket.localPort)) return false
+  return !origin || /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(origin[0])
+}
+
+async function sendFile(res: http.ServerResponse, file: string) {
+  // Open before committing headers. A missing output can still return a 500.
+  const input = await fs.promises.open(file, 'r')
+  try {
+    await pipeline(input.createReadStream(), res)
+  } finally {
+    await input.close()
+  }
+}
+
 // Only return the public subset of the local configuration. In particular,
 // do not serve app.json, process.env or a host supplied by the request.
 function manifest(root: string, platform: string, port: number) {
-  if (!['ios', 'android'].includes(platform)) throw Error('Unsupported Expo platform')
+  if (!['ios', 'android'].includes(platform))
+    throw new RequestError(400, 'Unsupported Expo platform')
   const config = expoConfig(root)
   const project = loadProject(root, platform)
   const installed = project.expoPackage && project.app(project.expoPackage).version
@@ -80,14 +111,14 @@ async function serve({
     const u = new URL(url, 'http://localhost')
     const platform = u.searchParams.get('platform') || 'ios'
     if (!['ios', 'android'].includes(platform) || !u.pathname.endsWith('.bundle'))
-      throw Error('Unknown bundle')
+      throw new RequestError(400, 'Unknown bundle')
     const name = u.pathname.slice(1, -7)
     const automatic = name === 'index' || name === '.expo/.virtual-metro-entry'
     if (
       !automatic &&
       (!/^[\w.-]+(?:\/[\w.-]+)*$/.test(name) || name.split('/').some((s) => s.startsWith('.')))
     )
-      throw Error('Invalid entry')
+      throw new RequestError(400, 'Invalid entry')
     const key = platform + '/' + name
     if (sessions.has(key)) return sessions.get(key)!
 
@@ -150,13 +181,10 @@ async function serve({
   }
   const server = http.createServer(async (req, res) => {
     try {
+      if (!allowed(req)) throw new RequestError(403, 'Loopback only')
+      if (!req.url?.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\'))
+        throw new RequestError(400, 'Invalid URL')
       if (req.url === '/status') return res.end('packager-status:running')
-      if (
-        req.headers.origin &&
-        !/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(req.headers.origin)
-      )
-        throw Error('Loopback only')
-      if (!req.url) throw Error('Missing URL')
       const request = new URL(req.url, 'http://localhost')
       if (request.pathname === '/' || request.pathname === '/index.exp') {
         const platform = String(
@@ -176,15 +204,18 @@ async function serve({
       if (req.url.startsWith('/assets/')) {
         const asset = new URL(req.url, 'http://localhost')
         const platform = asset.searchParams.get('platform') || 'ios'
+        let pathname: string
+        try {
+          pathname = decodeURIComponent(asset.pathname)
+        } catch {
+          throw new RequestError(400, 'Invalid asset URL')
+        }
         for (const [key, files] of resources) {
           if (!key.startsWith(platform + '/')) continue
-          const source = files.get(decodeURIComponent(asset.pathname))
+          const source = files.get(pathname)
           if (!source) continue
-          res.setHeader('Content-Length', fs.statSync(source).size)
-          return fs
-            .createReadStream(source)
-            .on('error', () => res.destroy())
-            .pipe(res)
+          await sendFile(res, source)
+          return
         }
         res.writeHead(404)
         return res.end('Unknown asset')
@@ -193,22 +224,31 @@ async function serve({
       const map = req.url.split('?')[0].endsWith('.map')
       const state = session(req.url.replace(/\.map(?=\?|$)/, '.bundle'))
       const { output, revisionId, reused } = await state.schedule(false)
-      res.writeHead(200, {
-        'Content-Type': map ? 'application/json' : 'application/javascript',
-        'X-Metro-Delta-ID': revisionId,
-        'X-Vena-Reused': String(reused),
-      })
-      fs.createReadStream(output + (map ? '.map' : '')).pipe(res)
+      res.setHeader('Content-Type', map ? 'application/json' : 'application/javascript')
+      res.setHeader('X-Metro-Delta-ID', revisionId)
+      res.setHeader('X-Vena-Reused', String(reused))
+      await sendFile(res, output + (map ? '.map' : ''))
     } catch (error) {
-      res.writeHead(400)
-      res.end(error instanceof Error ? error.message : String(error))
+      if (res.destroyed) return
+      if (res.headersSent) return res.destroy()
+      res.removeHeader('X-Metro-Delta-ID')
+      res.removeHeader('X-Vena-Reused')
+      const message = error instanceof Error ? error.message : String(error)
+      if (error instanceof RequestError) {
+        res.writeHead(error.status, { 'Content-Type': 'text/plain' })
+        return res.end(message)
+      }
+      res.writeHead(500, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ type: 'TransformError', message, errors: [] }))
     }
   })
   const wss = new WebSocketServer({
     server,
     path: '/hot',
-    verifyClient: (info: { origin: string }) =>
-      !info.origin || /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(info.origin),
+    verifyClient: (
+      info: { req: http.IncomingMessage },
+      accept: (ok: boolean, status?: number) => void,
+    ) => accept(allowed(info.req), 403),
   })
   wss.on('connection', (socket) => {
     socket.on('message', (raw) => {

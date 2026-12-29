@@ -18,28 +18,39 @@ fn Render.input(r:Render,w:Words,i:u64,name:str) -> str {
     "$name.$key"
 }
 
-// The second result of React's state and reducer hooks is stable. Only
-// recognize named React imports and a plain, immutable tuple binding.
+// A ref object and a state setter or reducer dispatch are stable. Only
+// accept named React imports and immutable local bindings.
 fn Render.track_dispatch(mut r:Render,w:Words,i:u64) {
-    if !w.is_at(i,"const") || w.k(i+1)!='[' || w.k(i+2)!=1 || w.k(i+3)!=',' ||
+    if !w.is_at(i,"const") { return }
+    let ref=w.k(i+1)==1 && w.k(i+2)=='=' && w.is_at(i+3,"useRef") && w.k(i+4)=='(' &&
+        w.k(w.after(i+4))==';'
+    if !ref && (w.k(i+1)!='[' || w.k(i+2)!=1 || w.k(i+3)!=',' ||
         w.k(i+4)!=1 || w.k(i+5)!=']' || w.k(i+6)!='=' || w.k(i+8)!='(' ||
-        (!w.is_at(i+7,"useState") && !w.is_at(i+7,"useReducer")) || w.ts[i+7].change==0 { return }
-    let name=w.name(i+7)
+        (!w.is_at(i+7,"useState") && !w.is_at(i+7,"useReducer")) || w.k(w.after(i+8))!=';') { return }
+    let call=if ref { i+3 } else { i+7 }
+    if w.ts[call].change==0 { return }
+    if w.named_react_import(call) { r.stable.push(w.name(if ref { i+1 } else { i+4 })) }
+}
+
+fn Words.named_react_import(w:Words,call:u64) -> bool {
+    if w.ts[call].change==0 { return false }
+    let name=w.name(call)
     let j=1u64
-    while j<i {
-        if w.static_import(j) && w.k(j+1)=='{' {
-            let from=w.after(j+1)
-            if w.is_at(from,"from") && (w.is_at(from+1,"\"react\"") || w.is_at(from+1,"'react'")) {
-                for k in j+2..from-1 {
-                    if w.is_at(k,name) && !w.is_at(k-1,"as") {
-                        r.stable.push(w.name(i+4))
-                        return
+    while j<w.end {
+        if w.static_import(j) {
+            let open=if w.k(j+1)==1 && w.k(j+2)==',' { j+3 } else { j+1 }
+            if w.k(open)=='{' {
+                let from=w.after(open)
+                if w.is_at(from,"from") && (w.is_at(from+1,"\"react\"") || w.is_at(from+1,"'react'")) {
+                    for k in open+1..from-1 {
+                        if w.is_at(k,name) && !w.is_at(k-1,"as") && !w.is_at(k+1,"as") { return true }
                     }
                 }
             }
         }
         j=w.after(j)
     }
+    false
 }
 
 // A returned array projection is reusable only when its input is a render
@@ -58,4 +69,77 @@ fn Render.projection(r:Render,w:Words,i:u64) -> u64 {
     if i<4 || !w.is_at(i-3,"const") || w.k(i-2)!=1 || w.k(i-1)!='=' || w.k(end)!=';' { return i }
     if !r.escapes_to_render(w,w.name(i-2),end+1) { return i }
     end
+}
+
+// Fuse a callback and its literal dependency array when their reactive
+// inputs agree. Both are pure allocations. Computed elements, spreads,
+// manual memo hooks and incomplete dependency lists stay independent.
+fn Render.join_effect(mut r:Render,w:Words,start:u64,stop:u64) -> bool {
+    if start<3 || w.k(stop)!=',' || w.k(stop+1)!='[' || w.k(w.after(stop+1))!=')' ||
+       (!w.is_at(start-2,"useEffect") && !w.is_at(start-2,"useLayoutEffect") &&
+        !w.is_at(start-2,"useInsertionEffect")) { return false }
+    let id=r.regions.len()-1
+    let close=w.ts[stop+1].pair
+    let seen=Vec.new<str>()
+    let j=stop+2
+    while j<close {
+        if w.k(j)!=1 || (j+1<close && w.k(j+1)!=',') { return false }
+        let name=w.name(j)
+        if !r.regions[id].reads.contains(name) || seen.contains(name) { return false }
+        seen.push(name)
+        j+=2
+    }
+    if seen.is_empty() || seen.len()!=r.regions[id].reads.len() { return false }
+    r.regions[id].second=stop+1
+    r.regions[id].end=close+1
+    true
+}
+
+// Preserve manual memoization only when we can prove that the declared
+// dependency array and the captured reactive bindings have the same set.
+// The original callback stays in place, including its import and map edits.
+fn Render.manual_memo(r:Render,w:Words,id:u64) -> bool {
+    let site=r.regions[id]
+    let start=site.start
+    if start<3 || w.k(start-1)!='(' || site.second!=0 || w.k(site.end)!=',' || w.k(site.end+1)!='[' { return false }
+    let call=start-2
+    let memo=w.is_at(call,"useMemo")
+    if !memo && !w.is_at(call,"useCallback") { return false }
+    if w.k(w.after(start))!=5 || (memo && (w.k(start)!='(' || w.k(start+1)!=')')) { return false }
+    let close=w.ts[site.end+1].pair
+    if close+1!=w.ts[start-1].pair || !w.named_react_import(call) { return false }
+    let seen=Vec.new<str>()
+    let j=site.end+2
+    while j<close {
+        if w.k(j)!=1 || (j+1<close && w.k(j+1)!=',') { return false }
+        let name=w.name(j)
+        if !site.reads.contains(name) || seen.contains(name) { return false }
+        seen.push(name)
+        j+=2
+    }
+    if seen.len()!=site.reads.len() { return false }
+    // A hook must never move into the conditional side of a cache guard.
+    if memo {
+        for k in start..site.end {
+            if w.hook_name(k) && w.k(k+1)=='(' { return false }
+        }
+    }
+    true
+}
+
+fn Module.lower_memos(mut m:Module,mut w:Words,mut r:Render) {
+    for id in 0..r.regions.len() {
+        if !r.manual_memo(w,id) { continue }
+        let call=r.regions[id].start-2
+        let comma=r.regions[id].end
+        let end=w.after(call+1)
+        let change=w.ts[call].change-1
+        // useMemo(() => expr, [x]) becomes (() => expr)() inside the
+        // cache miss. useCallback stores the function itself instead.
+        m.changes[change].text=""
+        m.edit(comma,end,if w.is_at(call,"useMemo") { ")()" } else { ")" })
+        w.ts[comma].change=m.changes.len()
+        r.regions[id].start=call
+        r.regions[id].end=end
+    }
 }

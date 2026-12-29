@@ -4,13 +4,14 @@ namespace vena
 struct Dependency { spec: str, esm: bool, optional: bool, weak: bool = false, dynamic: bool = false }
 struct Change { start: u64, end: u64, text: str }
 struct CopyRead { change:u64, request:u64 }
+struct DelayedRead { slot:u64, at:u64 }
 struct Prolog { source: u64, text: str, deferred:u64=0 }
 struct Module {
     bundle: bool, expo: bool, vendor: bool, platform: str, file: str, worklets: str
     deps: Vec<Dependency>, ranks:Vec<u64>, changes: Vec<Change>
     exports: Vec<Prolog>, imports: Vec<Prolog>
     compile_all:bool=false, annotations_only:bool=false
-    react:bool=false, last_slot:u64=0, app_path: str = "", flow: bool = false, alias: str = "", esm: bool = false, wrapped: bool = false, serial: u64 = 0, prefix: str = "_vM"
+    react:bool=false, last_slot:u64=0, app_path: str = "", app_prefix:str="", flow: bool = false, alias: str = "", esm: bool = false, wrapped: bool = false, serial: u64 = 0, prefix: str = "_vM"
 }
 
 fn Words.literal(w: Words, i: u64) -> str fails { Skip } {
@@ -34,9 +35,9 @@ fn Words.key(w: Words, i: u64) -> str fails { Skip } {
 fn Module.ref(mut m: Module, spec: str, esm: bool, optional: bool) -> str {
     m.reference(spec,esm,optional,false,false)
 }
-// Coalesce a relative import and a #/ alias to the same spelling before
+// Coalesce a relative import and a configured alias to the same spelling before
 // assigning dependency slots. Leave imports outside the alias root alone.
-fn local_spec(file:str, spec:str) -> str {
+fn local_spec(file:str, prefix:str,spec:str) -> str {
     if file=="" || !(spec.starts_with("./") || spec.starts_with("../")) { return spec.clone() }
     let dir=file.len()
     let pos=0u64
@@ -48,10 +49,10 @@ fn local_spec(file:str, spec:str) -> str {
         pos+=3
     }
     if pos==0 { pos=2 }
-    "#/${file[0..dir]}${spec[pos..spec.len()]}"
+    "$prefix${file[0..dir]}${spec[pos..spec.len()]}"
 }
 fn Module.reference(mut m: Module, raw:str, esm:bool, optional:bool, weak:bool, dynamic:bool) -> str {
-    let spec=local_spec(m.app_path,raw)
+    let spec=local_spec(m.app_path,m.app_prefix,raw)
     let i = 0u64
     while i < m.deps.len() && !(m.deps[i].weak == weak && m.deps[i].dynamic == dynamic && m.deps[i].spec == spec && (!m.bundle || m.deps[i].esm == esm)) { i += 1 }
     if i == m.deps.len() {
@@ -178,8 +179,20 @@ fn Module.read_export(mut m: Module, w: Words, b: Bindings, start: u64, mut dire
         }
         if w.is_at(i,"from") {
             arg = m.ref(w.literal(i+1)?,true,false)
-            let early=op=="export" && !eager_specifier(m.deps[m.last_slot].spec)
-            m.rank(m.last_slot,if early { start } else { w.end+start })
+            // Namespace getters use the import prologue. A named re-export
+            // reads the dependency directly from its export getter.
+            let namespace_export=w.k(start+1)=='*'
+            let early=!namespace_export && !eager_specifier(m.deps[m.last_slot].spec)
+            let position=if early { start } else { w.end+start }
+            // Automatic JSX imports are generated after namespace exports.
+            if namespace_export && op=="export" && m.expo && m.bundle {
+                for n in 0..m.deps.len() {
+                    let spec=m.deps[n].spec
+                    if (spec=="react/jsx-runtime" || spec=="react/jsx-dev-runtime") &&
+                       m.ranks[n]>w.end && m.ranks[n]<position { position=m.ranks[n]-1 }
+                }
+            }
+            m.rank(m.last_slot,position)
             if m.last_slot+1<direct.len() { direct[m.last_slot+1]=true }
             i += 2
         } else {
@@ -188,7 +201,9 @@ fn Module.read_export(mut m: Module, w: Words, b: Bindings, start: u64, mut dire
                 if id > 1 {
                     items[j].value = b.values[id].read.clone()
                     direct[b.values[id].request]=true
-                    if b.values[id].request>0 { m.rank(b.values[id].request-1,start) }
+                    if b.values[id].request>0 && items[j].value.starts_with("(0,") {
+                        m.rank(b.values[id].request-1,start)
+                    }
                 }
             }
         }
@@ -367,6 +382,8 @@ fn Module.plan(mut m: Module, mut w: Words, before:str) fails { Skip } {
     }
     let limit = m.changes.len()
     let decl = 0u64
+    let order=ReadOrder {}
+    let delayed=Vec.new<DelayedRead>()
     i = 1
     while i < w.end {
         if decl < limit && m.changes[decl].start == i {
@@ -386,6 +403,7 @@ fn Module.plan(mut m: Module, mut w: Words, before:str) fails { Skip } {
             i = w.after(i+1)
             continue
         }
+        if m.react { order.visit(w,i) }
         if w.k(i) == 1 {
             let id = b.live(w,i)
             if id > 1 && !w.property(i) {
@@ -396,8 +414,9 @@ fn Module.plan(mut m: Module, mut w: Words, before:str) fails { Skip } {
                     copies.push(CopyRead { change:m.changes.len(),request:req })
                  } else {
                     direct[req]=true
-                    if req>0 {
-                        let at=if m.react { w.component_use(i) } else { i }
+                    if req>0 && m.expo && m.bundle && m.ranks[req-1]>2*w.end+2*i+1 {
+                        let at=if m.react && i>=order.branch_end && i>=order.deferred_end { w.component_use(i) } else { i }
+                        if at!=i { delayed.push(DelayedRead { slot:req-1,at:i }) }
                         m.rank(req-1,2*w.end+2*at+1)
                     }
                 }
@@ -437,7 +456,19 @@ fn Module.plan(mut m: Module, mut w: Words, before:str) fails { Skip } {
         m.changes[copy.change].text=text
     }
     for j in 0..m.changes.len() { w.ts[m.changes[j].start].change = j+1 }
-    if m.react { m.compile_react(mut w)? }
+    if m.react {
+        let spans=Vec.new<Lifetime>()
+        m.compile_react(mut w,mut spans)?
+        // Both streams are in source order. Restore the original position
+        // for functions which opted out or failed compiler eligibility.
+        let span=0u64
+        for read in delayed {
+            while span<spans.len() && spans[span].end<=read.at { span+=1 }
+            if span==spans.len() || spans[span].begin>read.at {
+                m.rank(read.slot,2*w.end+2*read.at+1)
+            }
+        }
+    }
     for j in 0..m.imports.len() {
         let request=m.imports[j].deferred
         if request==0 || m.ranks[request-1]!=4294967295u64 { continue }

@@ -152,12 +152,12 @@ async function buildExpo(opts: BuildOptions): Promise<Stats> {
   let startup = ''
   for (const file of [
     ...[
-      'react-native/src/setup-env.js',
-      'react-native/Libraries/Core/InitializeCore.js',
+      project.runtimeFile('react-native/src/setup-env.js')
+        ? 'react-native/src/setup-env.js'
+        : 'react-native/Libraries/Core/InitializeCore.js',
       'expo/build/winter/index.js',
       '@expo/metro-runtime/build/index.js',
     ]
-      .filter((f) => !f.includes('InitializeCore') || (!project.bluesky && !project.expensify))
       .map((f) => project.runtimeFile(f))
       .filter((f): f is string => !!f)
       .map((f) => rel(fs.realpathSync(f))!),

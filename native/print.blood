@@ -130,6 +130,11 @@ fn rewrite_mode(src:[u8], prune:bool, alias:bool, react:bool, mode:u32) -> std.b
         let j=start
         while j<s.len() && s.byte(j)!=0 { j+=1 }
         if j>=s.len() { fail .Unsupported }
+        m.app_prefix=s[start..j].clone()
+        start=j+1
+        j=start
+        while j<s.len() && s.byte(j)!=0 { j+=1 }
+        if j>=s.len() { fail .Unsupported }
         m.app_path=s[start..j].clone()
         start=j+1
         b=j

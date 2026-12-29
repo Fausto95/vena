@@ -1,0 +1,12 @@
+{
+  "ios": {
+    "reads": 26861,
+    "functions": 2480,
+    "errors": []
+  },
+  "android": {
+    "reads": 26915,
+    "functions": 2481,
+    "errors": []
+  }
+}

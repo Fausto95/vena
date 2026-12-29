@@ -7,8 +7,8 @@
       "parsed": 10009,
       "mapped": 8243,
       "markerOrEmpty": 1766,
-      "slots": 83772,
-      "memoized": 4838,
+      "slots": 83776,
+      "memoized": 4842,
       "factories": 427,
       "errors": [],
       "graph": {
@@ -20,15 +20,15 @@
         "digest": "e6e31916051e9f627e33e797ae8eedfe337f7b7471564b6eff0514753417a585",
         "errors": []
       },
-      "elapsedWithChecksMs": 4068,
-      "digest": "bdbded2e5d6bff7d779735e18a92ab82c34438744b485d90d41200abf4a3be1d"
+      "elapsedWithChecksMs": 3842,
+      "digest": "3e5435f656a6fec7522c072ee11d87a6c0b9e0401eb7e3e5ac88a81c5fbbb5e9"
     },
     "android": {
       "parsed": 10009,
       "mapped": 8243,
       "markerOrEmpty": 1766,
-      "slots": 83772,
-      "memoized": 4838,
+      "slots": 83776,
+      "memoized": 4842,
       "factories": 427,
       "errors": [],
       "graph": {
@@ -40,8 +40,8 @@
         "digest": "3d58232866fb960b617c6bdb3300723adbfaba65640c7558a21aea67f0be26c0",
         "errors": []
       },
-      "elapsedWithChecksMs": 3307,
-      "digest": "e6ce2101e96f56f25f9c6bbe7d3fbe0225b60aa68e100a6044e9ecd573294373"
+      "elapsedWithChecksMs": 2991,
+      "digest": "1fc56ace9bfa9c76a1a5b3ee3a910b8905bb0bb688e5c3c1858766d8e291ac07"
     }
   }
 }

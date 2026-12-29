@@ -3,7 +3,7 @@ namespace vena
 // Build cache regions on the module scanner's delimiter and scope information.
 // Each region has fixed slots. The cache hook is unconditional even when
 // control flow skips all the regions in this render.
-struct Region { start:u64, end:u64, reads:Vec<str>, callee:str="" }
+struct Region { start:u64, end:u64, reads:Vec<str>, callee:str="", second:u64=0 }
 struct Render {
     start:u64, end:u64
     locals:Map<str,Lifetime>, regions:Vec<Region>
@@ -159,6 +159,7 @@ fn Words.import_call(w:Words,i:u64) -> bool {
 fn Render.candidate(mut r:Render,w:Words,start:u64,end:u64,callback:bool,nested:bool) -> bool {
     if end<=start || end>r.end { return false }
     let reads=Vec.new<str>()
+    let captures_stable=false
     let deferred=if callback { end } else { 0u64 }
     let i=start
     while i<end {
@@ -182,7 +183,7 @@ fn Render.candidate(mut r:Render,w:Words,start:u64,end:u64,callback:bool,nested:
                 if !r.stable.contains(name) {
                     let field=r.input(w,i,name.clone())
                     if !reads.contains(field) { reads.push(field) }
-                }
+                } else { captures_stable=true }
             }
         }
         i+=1
@@ -190,7 +191,7 @@ fn Render.candidate(mut r:Render,w:Words,start:u64,end:u64,callback:bool,nested:
     if w.import_call(start) && reads.is_empty() { return false }
     // A constant callback within a reactive aggregate can survive
     // invalidation of the other fields. Standalone callbacks can be hoisted.
-    if callback && !nested && reads.is_empty() && !(start>1 && w.is_at(start-2,"useMemo")) { return false }
+    if callback && !nested && !captures_stable && reads.is_empty() && !(start>1 && w.is_at(start-2,"useMemo")) { return false }
     r.regions.push(Region { start,end,reads })
     true
 }
@@ -300,7 +301,9 @@ fn Render.plan_regions(mut r:Render,w:Words) {
         }
         if arrow {
             let stop=w.extent(next+1)
-            if value || argument || property || prev=='=' { let _=r.region(w,i,stop,true) }
+            if (value || argument || property || prev=='=') && r.region(w,i,stop,true) {
+                if call && r.join_effect(w,i,stop) { i=w.after(stop+1); continue }
+            }
             i=stop
             continue
         }
@@ -396,14 +399,18 @@ fn Module.select_result(mut m:Module,mut w:Words,mut r:Render) {
     r.regions.push(Region { start:i+4,end:i+7,reads,callee })
 }
 
-fn Module.emit_render(mut m:Module,mut w:Words,r:Render,block:bool) fails { Skip } {
+fn Module.emit_render(mut m:Module,mut w:Words,r:Render,block:bool,params:u64) fails { Skip } {
     let cache=m.next_id()
     let runtime=m.ref("react/compiler-runtime",true,false)
-    m.rank(m.last_slot,2*w.end+2*r.start)
+    // React lowers parameter defaults into the body after the cache hook.
+    m.rank(m.last_slot,2*w.end+2*params)
     let loader=m.alias.clone()
     if loader=="" { loader.push("require") }
     let slots=0u64
-    for j in 0..r.regions.len() { slots+=r.regions[j].reads.len()+1 }
+    for j in 0..r.regions.len() {
+        slots+=r.regions[j].reads.len()+1
+        if r.regions[j].second!=0 { slots+=1 }
+    }
     let head=""
     if !block { head.push("{") }
     head.push("const $cache=(0,$loader($runtime).c)($slots);")
@@ -419,13 +426,24 @@ fn Module.emit_render(mut m:Module,mut w:Words,r:Render,block:bool) fails { Skip
             open.push(callee)
             m.inject(mut w,r.regions[j].start,open)?
         } else { m.inject(mut w,r.regions[j].start,edges.key)? }
-        m.inject(mut w,r.regions[j].end,edges.value)?
         slot+=r.regions[j].reads.len()+1
+        let second=r.regions[j].second
+        let suffix=edges.value.clone()
+        if second!=0 {
+            // Complete the callback assignment, then store the dependency
+            // array. Publish inputs once, passing both outputs to the hook.
+            let assignment="$cache[$slot]=("
+            suffix.push(",$cache[$slot]")
+            m.inject(mut w,second-1,")")?
+            m.inject(mut w,second,assignment)?
+            slot+=1
+        }
+        m.inject(mut w,r.regions[j].end,suffix)?
     }
     if !block { m.inject(mut w,r.end,";}")? }
 }
 
-fn Module.compile_react(mut m:Module,mut w:Words) fails { Skip } {
+fn Module.compile_react(mut m:Module,mut w:Words,mut spans:Vec<Lifetime>) fails { Skip } {
     let i=1u64
     while w.k(i)==3 && w.k(i+1)==';' {
         if w.opt_out(i) { return }
@@ -470,7 +488,11 @@ fn Module.compile_react(mut m:Module,mut w:Words) fails { Skip } {
                 if !component { r.props="" }
                 r.plan_regions(w)
                 if block && r.regions.is_empty() { m.select_result(mut w,mut r) }
-                if !r.regions.is_empty() { m.emit_render(mut w,r,block)? }
+                if !r.regions.is_empty() {
+                    m.lower_memos(mut w,mut r)
+                    spans.push(Lifetime { begin:r.start,end:r.end })
+                    m.emit_render(mut w,r,block,params)?
+                }
             }
         }
         if !eligible && !hook && !component && w.ts[first].parent==0 && block { i=body+1 } else { i=end }

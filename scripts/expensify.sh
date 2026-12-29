@@ -17,6 +17,7 @@ if [ "$(git -C "$dir" rev-parse HEAD)" != "$commit" ]; then
   echo "Benchmark checkout has a different revision" >&2
   exit 1
 fi
+if [ ! -e "$dir/vena.config.json" ]; then cp bench/apps/expensify.json "$dir/vena.config.json"; fi
 # Only the native Worklets plugin is needed for an isolated source test.
 # Use the app's locked tarball and verify it before extracting the binding.
 node - <<'JS'

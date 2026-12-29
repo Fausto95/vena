@@ -292,3 +292,96 @@ test('The compiler leaves labels and nested assignment targets intact', () => {
     assert.doesNotThrow(() => new vm.Script(code))
   }
 })
+
+test('An effect callback and its matching dependency list share input slots', () => {
+  const values: [() => number, number[]][] = []
+  const { useSum, sizes } = render('export function useSum(a,b){useEffect(()=>a+b,[b,a])}', {
+    useEffect: (fn: () => number, deps: number[]) => values.push([fn, deps]),
+  })
+  useSum(1, 2)
+  useSum(1, 2)
+  useSum(2, 2)
+  assert.deepEqual(sizes, [4, 4, 4])
+  assert.equal(values[0][0], values[1][0])
+  assert.equal(values[0][1], values[1][1])
+  assert.notEqual(values[0][0], values[2][0])
+  assert.notEqual(values[0][1], values[2][1])
+  assert.equal(values[0][0](), 3)
+  assert.equal(values[2][0](), 4)
+  assert.deepEqual(Array.from(values[0][1]), [2, 1])
+})
+
+test('An effect keeps the original dependency list when the callback reads extra inputs', () => {
+  const values: [() => number, number[]][] = []
+  const { useSum } = render('export function useSum(a,b){useLayoutEffect(()=>a+b,[a])}', {
+    useLayoutEffect: (fn: () => number, deps: number[]) => values.push([fn, deps]),
+  })
+  useSum(1, 2)
+  useSum(1, 3)
+  assert.equal(values[1][0](), 4)
+  assert.equal(values[0][1], values[1][1])
+})
+
+test('A matching React ref is stable but its contents stay live inside the callback', () => {
+  const ref = { current: 1 }
+  const { useRead, sizes } = render(
+    "import {useRef} from 'react';export function useRead(value){const box=useRef(null);return ()=>box.current+value}",
+    {
+      require: (id: string) =>
+        id === 'react'
+          ? { useRef: () => ref }
+          : {
+              c: (size: number) => {
+                sizes.push(size)
+                return cache
+              },
+            },
+    },
+  )
+  const cache = Array(2).fill(Symbol.for('react.memo_cache_sentinel'))
+  const read = useRead(2)
+  ref.current = 4
+  assert.equal(useRead(2), read)
+  assert.equal(read(), 6)
+  assert.deepEqual(sizes, [2, 2])
+})
+
+test('Blood lowers manual React memo hooks with equal input sets and retries failed calculations', () => {
+  let calls = 0
+  const { useBoth, result } = render(
+    "import {useMemo,useCallback} from 'react';export function useBoth(n){const data=useMemo(()=>calculate(n),[n]);const get=useCallback(()=>data,[data]);return get}",
+    {
+      calculate(n: number) {
+        calls++
+        if (n === 0) throw Error('retry')
+        return { n }
+      },
+    },
+  )
+  assert.doesNotMatch(result.code, /\["use(?:Memo|Callback)"\]/)
+  const first = useBoth(1)
+  assert.equal(first().n, 1)
+  assert.equal(first, useBoth(1))
+  assert.equal(calls, 1)
+  assert.throws(() => useBoth(0), /retry/)
+  assert.equal(first, useBoth(1))
+  assert.equal(useBoth(3)().n, 3)
+  assert.equal(calls, 3)
+})
+
+test('Unmatched dependencies, computed elements and unrelated hook implementations stay intact', () => {
+  for (const [module, deps] of [
+    ['react', '[a]'],
+    ['react', '[a,b()]'],
+    ['other', '[a,b]'],
+  ]) {
+    const out = compile(
+      "import {useMemo} from '" +
+        module +
+        "';export function useValue(a,b){return useMemo(()=>a+b," +
+        deps +
+        ')}',
+    )
+    assert.match(out.code, /\["useMemo"\]/)
+  }
+})

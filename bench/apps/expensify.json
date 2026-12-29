@@ -1,0 +1,18 @@
+{
+  "aliases": {
+    "expo/virtual/env": "./config/repack/expoVirtualEnv.ts"
+  },
+  "publicEnvDefaults": {
+    "EXPO_PUBLIC_USE_RN_FETCH": "1"
+  },
+  "importForwarding": {
+    "moduleNames": [
+      "expensify-common",
+      "expensify-common/utils",
+      "html-entities"
+    ],
+    "relativePaths": [
+      "@expensify/react-native-live-markdown"
+    ]
+  }
+}

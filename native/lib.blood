@@ -4,7 +4,7 @@ fn compile(s: str, flags: u32) -> std.bytes.Bytes fails { Skip } {
     if s.contains("\u{2028}") || s.contains("\u{2029}") { fail .Unsupported }
     let p = Parser {
         src: s, tok: lex(s, 0), out: "", spans: Vec.new<u8>(), deps: Vec.new<str>(),
-        typed: flags & 1 != 0, jsx: flags & 2 != 0,
+        typed: flags & 1 != 0, jsx: flags & 2 != 0, require_data:flags & 4 != 0,
     }
     p.module_body()?
     if flags & 4 != 0 && !p.data_only { fail .Unsupported }

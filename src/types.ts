@@ -17,9 +17,8 @@ export interface Options {
   compilationMode?: 'infer' | 'annotation' | 'all'
   routerRoot?: string
   publicEnv?: Record<string, string>
-  aliasRoot?: string | null
+  aliasPaths?: { root: string; prefix: string }[]
   importForwarding?: { moduleNames?: string[]; relativePaths?: string[] }
-  app?: 'expensify' | 'bluesky'
 }
 
 export interface BuildOptions extends Options {

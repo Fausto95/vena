@@ -21,8 +21,8 @@ async function build(opts: BuildOptions, project: Project) {
     minify = false,
   } = opts
 
-  const { expo, expensify, reactCompiler, worklets, routerRoot } = project
-  const { find, asset, assets, virtualRoot, packages, aliasRoot } = resolver(
+  const { expo, reactCompiler, worklets, routerRoot } = project
+  const { find, asset, assets, virtualRoot, packages, aliasPaths } = resolver(
     root,
     platform,
     project,
@@ -35,7 +35,9 @@ async function build(opts: BuildOptions, project: Project) {
     pending = new Set(queue),
     idle: PoolWorker[] = [],
     pool: PoolWorker[] = []
-  const publicEnv = expo ? publicEnvironment(root, refresh) : {}
+  const publicEnv = expo
+    ? publicEnvironment(root, refresh, process.env, project.settings.publicEnvDefaults)
+    : {}
   // Only a live development session has a transform cache. Always resolve
   // its edges again so file creation, deletion and redirection take effect.
   const cache = refresh && !project.transformer && !project.metro ? opts.incremental : undefined
@@ -50,6 +52,7 @@ async function build(opts: BuildOptions, project: Project) {
       routerRoot,
       publicEnv,
       project.settings,
+      aliasPaths,
       project.legacyViews,
       minify,
       !!opts.onGraph,
@@ -187,7 +190,7 @@ async function build(opts: BuildOptions, project: Project) {
         const worker = new Worker(require.resolve('./worker'), {
           workerData: {
             root,
-            aliasRoot,
+            aliasPaths,
             platform,
             refresh,
             minify,
@@ -201,15 +204,7 @@ async function build(opts: BuildOptions, project: Project) {
             worklets,
             routerRoot,
             publicEnv,
-            ...(expensify
-              ? {
-                  app: 'expensify',
-                  importForwarding: {
-                    moduleNames: ['expensify-common', 'expensify-common/utils', 'html-entities'],
-                    relativePaths: ['@expensify/react-native-live-markdown'],
-                  },
-                }
-              : {}),
+            importForwarding: project.settings.importForwarding,
           },
         }) as PoolWorker
         worker.load = 0

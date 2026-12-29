@@ -22,7 +22,7 @@ const cases = {
       'Screen.tsx':
         "import {Text} from 'react-native'; import {label} from '@app/label'; export default function Screen(){return <Text>{label}</Text>}",
       'tsconfig.json':
-        '{ // Alias inherited by a bare RN app\n"compilerOptions":{"paths":{"@app/*":["./src/*"]}}}',
+        '{ // Alias inherited by a bare RN app\n"compilerOptions":{"moduleSuffixes":[".android",".ios",".native",""],"paths":{"@app/*":["./missing/*","./src/*"]}}}',
       'sound.mp3': 'asset bytes',
       'src/label.ios.ts': "export const label='VenaIOSOnly'",
       'src/label.android.ts': "export const label='VenaAndroidOnly'",

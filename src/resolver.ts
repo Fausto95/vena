@@ -18,10 +18,14 @@ function resolver(
   refresh = false,
   trackPackages = true,
 ) {
-  const { app, bluesky, expensify, tsconfig, settings, metro: custom } = project
+  const { app, tsconfig, settings, metro: custom } = project
   const metro = project.dependency('metro-resolver')
   const resolve = metro ? app(metro).resolve : null
-  const empty = () => project.runtimeFile('metro-runtime/src/modules/empty-module.js')
+  function empty() {
+    const file = project.runtimeFile('metro-runtime/src/modules/empty-module.js')
+    if (!file) throw Error('Cannot resolve the empty module. Install metro-runtime in the app.')
+    return file
+  }
   const lookups = new Map<string, Lookup>(),
     packages = new Map<string, Package | null>(),
     owners = new Map<string, Owner | null>(),
@@ -35,7 +39,10 @@ function resolver(
   )
   for (const ext of settings.assetExts ?? []) assetExts.add(ext)
   const virtualRoot = path.join(root, 'node_modules/react-native-worklets/.worklets/')
-  const aliasRoot = bluesky ? path.join(root, 'src') + path.sep : null
+  const ignored = (settings.emptyModules ?? []).map(({ from, request }) => ({
+    from: from && new RegExp(from),
+    request: new RegExp(request),
+  }))
   const aliases = Object.entries(settings.aliases ?? {}).sort(([a], [b]) => b.length - a.length)
 
   function fileSystemLookup(file: string): Lookup {
@@ -120,7 +127,7 @@ function resolver(
     unstable_enablePackageExports: custom?.unstable_enablePackageExports ?? true,
     unstable_logWarning() {},
   }
-  const { ResolverFactory } = require('oxc-resolver')
+  const { ResolverFactory }: typeof import('oxc-resolver') = require('oxc-resolver')
   const options = {
     extensions: project.extensions,
     mainFields: context.mainFields,
@@ -132,10 +139,88 @@ function resolver(
     ...options,
     conditionNames: ['react-native', 'require'],
   })
-  const paths =
-    tsconfig && !bluesky
-      ? new ResolverFactory({ ...options, tsconfig: { configFile: tsconfig, references: 'auto' } })
-      : null
+  const paths = tsconfig
+    ? new ResolverFactory({ ...options, tsconfig: { configFile: tsconfig, references: 'auto' } })
+    : null
+  // Oxc expands paths inherited through tsconfig extends. Only coalesce
+  // simple, single-target directory mappings, never fallback lists.
+  const config = paths?.findTsconfigSync(path.join(root, 'index.ts'))?.tsconfig.compilerOptions
+  const mappings = config?.paths ?? {}
+  const wildcards = Object.entries(mappings)
+    .filter(([name]) => name.includes('*'))
+    .map(([name, values]) => {
+      const [before, after] = name.split('*')
+      return { before, after, values }
+    })
+    .sort((a, b) => b.before.length - a.before.length)
+  type MappedPath = { absolute: string; resolved?: string }
+  const mappedPaths = new Map<string, MappedPath | null>()
+
+  // TypeScript's moduleSuffixes list may contain *both* platforms. Let
+  // the platform resolver choose the file after expanding path patterns.
+  function mappedPath(spec: string, esm: boolean) {
+    const key = (esm ? 'i' : 'r') + spec
+    const cached = mappedPaths.get(key)
+    if (cached !== undefined) return cached
+    let values = Object.hasOwn(mappings, spec) ? mappings[spec] : undefined
+    if (!values) {
+      for (const { before, after, values: targets } of wildcards) {
+        if (
+          !spec.startsWith(before) ||
+          !spec.endsWith(after) ||
+          spec.length < before.length + after.length
+        )
+          continue
+        const part = spec.slice(before.length, spec.length - after.length)
+        values = targets.map((target) => target.replace('*', () => part))
+        break
+      }
+    }
+    const candidates = values ? [...values] : []
+    if (config?.baseUrl) candidates.push(path.resolve(root, config.baseUrl, spec))
+    for (const target of candidates) {
+      if (/\.d\.[cm]?ts$/.test(target)) continue
+      const absolute = path.isAbsolute(target) ? target : path.resolve(root, target)
+      const local = sourceFile(root, absolute)
+      const candidate = local ? undefined : (esm ? imports : requires).sync(root, absolute)
+      const found = local || candidate?.path
+      if (found && !/\.d\.[cm]?ts$/.test(found)) {
+        // Cache the actual file by specifier so repeat hits can return before
+        // building an absolute-path cache key or scanning the directory again.
+        const mapping: MappedPath = { absolute }
+        if (!custom && !verify && !assetExts.has(path.extname(absolute).slice(1))) {
+          mapping.resolved = found
+          if (trackPackages && candidate?.packageJsonPath) getPackage(candidate.packageJsonPath)
+        }
+        mappedPaths.set(key, mapping)
+        return mapping
+      }
+    }
+    mappedPaths.set(key, null)
+    return null
+  }
+  // Rewriting ./child as prefix/child is only safe if a more specific
+  // rule cannot redirect the relative import to a different file.
+  const aliasPaths = aliases
+    .filter(
+      ([name, value]) =>
+        value.startsWith('.') && !aliases.some(([other]) => other.startsWith(name + '/')),
+    )
+    .map(([name, value]) => ({
+      prefix: name + '/',
+      root: path.resolve(root, value) + path.sep,
+    }))
+  for (const [key, values] of Object.entries(mappings ?? {})) {
+    if (!key.endsWith('/*') || values.length !== 1 || !values[0].endsWith('/*')) continue
+    const prefix = key.slice(0, -1)
+    if (aliases.some(([name]) => prefix.startsWith(name + '/') || name.startsWith(prefix))) continue
+    if (Object.keys(mappings).some((other) => other !== key && other.startsWith(prefix))) continue
+    const folder = values[0].slice(0, -1)
+    if (!folder.includes('/node_modules/') && path.isAbsolute(folder))
+      aliasPaths.push({ prefix, root: folder })
+  }
+  aliasPaths.sort((a, b) => b.root.length - a.root.length)
+
   const canonicalDirs = new Map<string, string>()
 
   function canonical(file: string) {
@@ -205,42 +290,27 @@ function resolver(
       return project.assetRegistry
     if (/^react-native-worklets\/\.worklets\/\d+\.js$/.test(spec))
       return virtualRoot + path.basename(spec)
-    const localAlias = aliasRoot && spec.startsWith('#/')
-    if (localAlias) spec = aliasRoot + spec.slice(2)
-    const dir = localAlias ? root : path.dirname(file)
+    for (const rule of ignored)
+      if (rule.request.test(spec) && (!rule.from || rule.from.test(file))) return empty()
 
-    if (expensify) {
-      if (spec === 'expo/virtual/env') spec = path.join(root, 'config/repack/expoVirtualEnv.ts')
-    }
-
-    if (!bluesky && !spec.startsWith('.') && !path.isAbsolute(spec)) {
+    if (!spec.startsWith('.') && !path.isAbsolute(spec)) {
       const alias = aliases.find(([key]) => spec === key || spec.startsWith(key + '/'))
       if (alias) {
         const value = alias[1] + spec.slice(alias[0].length)
         spec = value.startsWith('.') ? path.resolve(root, value) : value
       } else if (paths && !file.includes('/node_modules/')) {
-        const match = paths.sync(dir, spec).path
-        if (match && !match.includes('/node_modules/')) spec = match
+        const mapping = mappedPath(spec, !!esm)
+        if (mapping?.resolved) return mapping.resolved
+        if (mapping) spec = mapping.absolute
       }
     }
     if (file.endsWith('/expo/AppEntry.js') && spec === '../../App') spec = path.join(root, 'App')
-    if (bluesky && !localAlias) {
-      // Mirror the mobile exclusions from the project's Sentry configuration.
-      if (
-        /^@sentry(?:-internal)?\/(?:replay|feedback)/.test(spec) ||
-        (file.includes('/@sentry/browser/') && /\/feedback(?:Sync|Async)/.test(spec)) ||
-        (file.includes('/@sentry/core/') &&
-          /\/(?:mcp-server|integrations\/(?:http|express|postgresjs|requestdata|consola|spanStreaming)|tracing\/(?:vercel-ai|openai|anthropic-ai|google-genai|langchain|langgraph)|utils\/ai)(?:\/|\.js|$)/.test(
-            spec,
-          ))
-      )
-        return empty()!
-      if (spec === 'crypto') spec = path.join(root, 'src/platform/crypto.ts')
-    }
 
+    const dir = path.dirname(file)
     // Aliases expanded to absolute paths are independent of importer directory.
     const key = (custom ? file : path.isAbsolute(spec) ? '' : dir) + '\0' + spec + '\0' + esm
-    if (cache.has(key)) return cache.get(key)!
+    const cached = cache.get(key)
+    if (cached !== undefined) return cached
     const assetRequest = assetExts.has(path.extname(spec).slice(1))
     const local =
       !custom &&
@@ -249,7 +319,9 @@ function resolver(
       sourceFile(dir, spec)
     const candidate = local
       ? { path: local }
-      : (!custom || !resolve) && !assetRequest && (esm ? imports : requires).sync(dir, spec)
+      : (!custom || !resolve) && !assetRequest
+        ? (esm ? imports : requires).sync(dir, spec)
+        : undefined
     if (candidate?.path && !verify) {
       cache.set(key, candidate.path)
       if (trackPackages && candidate.packageJsonPath && !packages.has(candidate.packageJsonPath))
@@ -281,7 +353,7 @@ function resolver(
       throw Error('Cannot resolve ' + spec + ' from ' + file + '\n' + error.message.slice(0, 400))
     }
     let target = r.filePath
-    if (r.type === 'empty') target = empty()!
+    if (r.type === 'empty') target = empty()
     if (r.type === 'assetFiles') {
       if (!r.filePaths?.length) throw Error('Empty asset resolution for ' + spec)
       target = r.filePaths[0]
@@ -315,7 +387,7 @@ function resolver(
     assets,
     virtualRoot,
     packages,
-    aliasRoot,
+    aliasPaths,
   }
 }
 

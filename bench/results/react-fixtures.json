@@ -3,11 +3,11 @@
   "mode": "fixture",
   "fixtures": 2196,
   "withUpstreamCache": 1303,
-  "sameCacheSizes": 298,
-  "differentCacheSizes": 524,
-  "missed": 447,
+  "sameCacheSizes": 312,
+  "differentCacheSizes": 511,
+  "missed": 446,
   "upstreamUncached": 893,
-  "additional": 479,
+  "additional": 484,
   "unsupported": 43,
   "invalidOutput": 0
 }
