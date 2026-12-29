@@ -1,0 +1,13 @@
+{
+  "revision": "1b0219680d63876a5254cb44dea15bc566f69f43",
+  "mode": "fixture",
+  "fixtures": 2196,
+  "withUpstreamCache": 1303,
+  "sameCacheSizes": 298,
+  "differentCacheSizes": 524,
+  "missed": 447,
+  "upstreamUncached": 893,
+  "additional": 479,
+  "unsupported": 43,
+  "invalidOutput": 0
+}

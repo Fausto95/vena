@@ -1,0 +1,71 @@
+namespace vena
+
+// Vertices are interned in discovery order by the resolver. Assign stable
+// bundle order by walking edges in source order, independent of worker timing.
+// The explicit stack can hold deep re-export chains and cyclic dependencies.
+fn order(src: [u8]) -> std.bytes.Bytes fails { Skip } {
+    let r = std.bytes.Reader.new(src)
+    let n = (r.u32_le() ?? 0).to_u64()
+    if n == 0 || n > src.len() / 4 { fail .Unsupported }
+    let offsets = Vec.with_capacity<u64>(n + 1)
+    let arcs = Vec.new<u32>()
+    let seen = Vec.new<bool>()
+    for _i in 0..n {
+        seen.push(false)
+        offsets.push(arcs.len())
+        let .Some(count) = r.u32_le() else { fail .Unsupported }
+        for _j in 0..count.to_u64() {
+            let .Some(id) = r.u32_le() else { fail .Unsupported }
+            if id.to_u64() >= n { fail .Unsupported }
+            arcs.push(id)
+        }
+    }
+    offsets.push(arcs.len())
+    let stack = Vec.new<u32>()
+    let result = std.bytes.Bytes.with_capacity(n * 4)
+    stack.push(0)
+    while (try stack.pop()) is .Ok(id) {
+        let v = id.to_u64()
+        if seen[v] { continue }
+        seen[v] = true
+        result.push_u32_le(id)
+        let i = offsets[v + 1]
+        while i > offsets[v] {
+            i -= 1
+            stack.push(arcs[i])
+        }
+    }
+    result
+}
+
+// The portable runtime uses dense module IDs. Factories start on fresh
+// lines so indexed source maps can retain each module's original columns.
+fn link(src: [u8], metro: bool) -> std.bytes.Bytes fails { Skip } {
+    let r = std.bytes.Reader.new(src)
+    let .Some(count) = r.u32_le() else { fail .Unsupported }
+    if count.to_u64()>src.len()/8 { fail .Unsupported }
+    // Reserve room for the factory wrappers as well as the payload.
+    let result = std.bytes.Bytes.with_capacity(src.len()+count.to_u64()*72)
+    for i in 0..count.to_u64() {
+        let .Some(size) = r.u32_le() else { fail .Unsupported }
+        let .Some(code) = r.take(size.to_u64()) else { fail .Unsupported }
+        let .Some(length) = r.u32_le() else { fail .Unsupported }
+        let .Some(table) = r.take(length.to_u64()) else { fail .Unsupported }
+        if metro { result.push_str("__d(function(global,require,_vDefault,_vAll,module,exports,_vDeps){\n") }
+        else { result.push_str("d($i,function(module,exports,require){\n") }
+        result.push_bytes(code)
+        result.push_str("\n},")
+        result.push_bytes(table)
+        result.push_str(");\n")
+    }
+    result
+}
+
+test "DFS visits a diamond with a cycle only once" {
+    let data: Vec<u8> = Vec.new<u8>()
+    for n in [4u64,2,2,1,1,3,1,3,1,0] { data.push_u32_le(n.to_u32()) }
+    let result = order(data)?
+    assert result.len() == 16
+    let bytes = result.view_of()
+    assert bytes[4] == 2 && bytes[8] == 3 && bytes[12] == 1
+}

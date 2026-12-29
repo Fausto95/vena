@@ -1,0 +1,89 @@
+namespace vena
+
+fn Words.flow_special(w:Words,mut m:Module,i:u64) -> u64 fails { Skip } {
+    let name=w.name(i+1)
+    if w.is_at(i,"hook") {
+        m.edit(i,i+2,"function $name")
+        return i+2
+    }
+    if w.is_at(i,"component") {
+        let open=w.type_args(i+2)?
+        if w.k(open)!='(' { fail .Unsupported }
+        let end=w.ts[open].pair
+        let j=open+1
+        let args=""
+        while j<end {
+            if j>open+1 { args.push(",") }
+            if w.k(j)==6 { args.push("..."); j+=1 }
+            if w.k(j)!=1 { fail .Unsupported }
+            args.push(w.name(j))
+            j+=1
+            if w.is_at(j,"as") {
+                args.push(":")
+                args.push(w.name(j+1))
+                j+=2
+            }
+            if w.k(j)=='?' { j+=1 }
+            if w.k(j)==':' {
+                j=w.flow_type(j+1,0)?
+                if w.k(j)==5 { j=w.flow_type(j+1,0)? }
+            }
+            if w.k(j)=='=' {
+                let next=w.until(j+1,end)
+                args.push(w.raw(j,next)?)
+                j=next
+            }
+            if j<end && w.k(j)!=',' { fail .Unsupported }
+            j+=1
+        }
+        let body=end+1
+        if w.is_at(body,"renders") { body=w.flow_type(body+1,0)? }
+        if w.k(body)!='{' { fail .Unsupported }
+        m.edit(i,body,emit(Rewrite { op:"flowComponent",name,arg:args,items:Vec.new<Item>() }))
+        return body
+    }
+    if w.is_at(i,"enum") {
+        if w.k(i+2)!='{' { fail .Unsupported }
+        let j=i+3
+        let end=w.ts[i+2].pair
+        let fields=Vec.new<Item>()
+        while j<end {
+            if w.k(j)!=1 || w.k(j+1)!='=' { fail .Unsupported }
+            let next=w.until(j+2,end)
+            fields.push(Item { key:w.name(j),value:w.raw(j+2,next)? })
+            j=next+1
+        }
+        m.edit(i,end+1,emit(Rewrite { op:"flowEnum",name,arg:"",items:fields }))
+        return end+1
+    }
+    // Only literal and member patterns are lowered to switch cases.
+    let open=w.after(i+1)
+    let input=w.raw(i+2,open-1)?
+    let j=open+1
+    let end=w.ts[open].pair
+    let cases=Vec.new<Item>()
+    let statement=w.k(i-1)=='{' || w.k(i-1)==';' || i==1
+    while j<end {
+        let patterns=Vec.new<str>()
+        while j<end {
+            if w.k(j)=='|' { j+=1 }
+            if w.k(j)!=1 && w.k(j)!=3 && w.k(j)!=2 { fail .Unsupported }
+            let start=j
+            j+=1
+            while w.k(j)=='.' && w.k(j+1)==1 { j+=2 }
+            patterns.push(if w.is_at(start,"_") { "" } else { w.raw(start,j)? })
+            if w.k(j)!='|' { break }
+        }
+        if w.k(j)!=5 { fail .Unsupported }
+        j+=1
+        if statement && w.k(j)!='{' { fail .Unsupported }
+        let next=if statement { w.after(j) } else { w.until(j,end) }
+        let body=w.raw(j,next)?
+        for pat in patterns { cases.push(Item { key:pat.clone(),value:body.clone() }) }
+        j=next
+        if w.k(j)==',' { j+=1 }
+    }
+    let kind=if statement { "matchStatement" } else { "matchExpression" }
+    m.edit(i,end+1,emit(Rewrite { op:kind,name:"",arg:input,items:cases }))
+    end+1
+}

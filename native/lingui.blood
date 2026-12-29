@@ -1,0 +1,373 @@
+namespace vena
+
+// Scan macro imports and consume only the message grammar. All embedded
+// value expressions keep their original spelling and evaluation order.
+struct Macro {
+    depth: u64 = 0, names: Map<str,str>, hook: str, trans: str, i18n: str
+    translate: bool = false, jsx: bool = false, ids: Vec<str>
+}
+struct Message {
+    values: Vec<Item>, components: Vec<str>, number: u64 = 0
+    id: str = "", context: str = ""
+}
+struct Field { name: str, start: u64, end: u64 }
+struct Chunk { text: str, end: u64 }
+fn Words.fresh(w: Words, prefix: str) -> str {
+    let name = prefix.clone()
+    while w.src.contains(name) { name.push("_") }
+    name
+}
+fn Words.raw(w: Words, start: u64, end: u64) -> str fails { Skip } {
+    if start >= end || end > w.end { fail .Unsupported }
+    w.src[w.ts[start].lo..w.ts[end-1].hi].clone()
+}
+fn Macro.kind(a: Macro, w: Words, i: u64) -> str {
+    if w.k(i) != 1 { return "" }
+    a.names.get(w.name(i)) ?? ""
+}
+fn Macro.imports(mut a: Macro, w: Words, mut m: Module) fails { Skip } {
+    let i = 1u64
+    while i < w.end {
+        if w.static_import(i) && w.k(i+1) == '{' {
+            let from = w.after(i+1)
+            if w.is_at(from,"from") && w.k(from+1)==3 {
+                let spec = w.literal(from+1)?
+                if spec == "@lingui/react/macro" || spec == "@lingui/core/macro" {
+                    let keep = ""
+                    let items = w.pairs(i+1,true)?
+                    for p in items {
+                        if p.key == "useLingui" {
+                            let name = if p.value == "useLingui" { a.hook.clone() } else { p.value.clone() }
+                            keep = "import {useLingui as $name} from \"@lingui/react\";"
+                        }
+                        a.names.insert(p.value.clone(),p.key.clone())
+                    }
+                    i = w.terminator(from+2)
+                    m.edit(w.ts[from-1].pair-1,i,keep)
+                    continue
+                }
+            }
+        }
+        i = w.after(i)
+    }
+}
+fn Macro.hook_call(mut a: Macro, w: Words, mut m: Module, i: u64) fails { Skip } {
+    if w.is_at(i,"useLingui") { m.edit(i,i+1,a.hook) }
+    if i<4 || w.k(i-1)!='=' || w.k(i-2)!='}' { return }
+    let j=w.ts[i-2].pair+1
+    while j<i-2 {
+        let start=j
+        if w.k(j)!=1 { fail .Unsupported }
+        j+=1
+        let alias=w.k(j)==':'
+        if alias { j+=2 }
+        if w.is_at(start,"t") {
+            a.names.insert(w.name(j-1),"hook")
+            m.edit(start,start+1,if alias { "_" } else { "_:t" })
+        }
+        if j<i-2 && w.k(j)!=',' { fail .Unsupported }
+        j+=1
+    }
+}
+fn message_id(msg:str, context:str) -> str {
+    let bytes = std.bytes.of_str("$msg\u{1f}$context")
+    let digest = std.crypto.sha256(bytes)
+    let id = std.enc.base64_str(digest,.Standard)
+    id[0..6].clone()
+}
+fn Words.fields(w:Words, start:u64) -> Vec<Field> fails { Skip } {
+    if w.k(start)!='{' { fail .Unsupported }
+    let out=Vec.new<Field>()
+    let i=start+1
+    let end=w.ts[start].pair
+    while i<end {
+        let key=if w.k(i)==2 { w.name(i) } else { w.key(i)? }
+        if w.k(i+1)!=':' { fail .Unsupported }
+        let j=w.until(i+2,end)
+        if j<=i+2 || (j<end && w.k(j)!=',') { fail .Unsupported }
+        out.push(Field { name:key, start:i+2, end:j })
+        i=j+1
+    }
+    out
+}
+fn Message.metadata(mut msg:Message,w:Words,attrs:Vec<Field>) fails { Skip } {
+    for f in attrs {
+        if f.name=="id" { msg.id=w.literal(f.start)? }
+        if f.name=="context" { msg.context=w.literal(f.start)? }
+    }
+}
+fn Message.bind(mut msg:Message,w:Words,mut a:Macro,begin:u64,end:u64) -> str fails { Skip } {
+    let i=begin
+    let last=end
+    if i>=last { fail .Unsupported }
+    while w.k(i)=='(' && w.after(i)==last { i+=1; last-=1 }
+    let name=""
+    if w.k(i)=='{' && w.after(i)==last && w.k(i+1)==1 {
+        if w.k(last-2)==',' { last-=1 }
+        if i+3==last || (w.k(i+2)==':' && w.until(i+3,last-1)==last-1) {
+            name=w.name(i+1)
+            i+=if i+3==last { 1u64 } else { 3u64 }
+            last-=1
+        } else { fail .Unsupported }
+    } else if w.k(i)==1 && i+1==last && !w.is_at(i,"true") && !w.is_at(i,"false") && !w.is_at(i,"null") {
+        name=w.name(i)
+    } else {
+        name="${msg.number}"
+        msg.number+=1
+    }
+    let value=a.nested(w,i,last)?
+    for j in 0..msg.values.len() {
+        if msg.values[j].key==name { msg.values[j].value=value; return name }
+    }
+    msg.values.push(Item { key:name.clone(),value })
+    name
+}
+fn Message.plural(mut msg:Message,w:Words,mut a:Macro,start:u64,end:u64,fields:Vec<Field>,level:u64) -> str fails { Skip } {
+    let key=msg.bind(w,mut a,start,end)?
+    let out="{$key, plural, "
+    let first=true
+    for f in fields {
+        if f.name=="value" || f.name=="id" || f.name=="context" || f.name=="comment" { continue }
+        if !first { out.push(" ") }
+        first=false
+        let n=if f.name.starts_with("_") { 1u64 } else { 0u64 }
+        if f.name.len()>n && digit(f.name.byte(n)) { out.push("=${f.name[n..f.name.len()]}") }
+        else { out.push(f.name) }
+        let text=msg.expression(w,mut a,f.start,f.end,level+1)?
+        out.push(" {$text}")
+    }
+    out.push("}")
+    out
+}
+fn Message.expression(mut msg:Message,w:Words,mut a:Macro,start:u64,end:u64,level:u64) -> str fails { Skip } {
+    if level>64 || start>=end { fail .Unsupported }
+    if w.k(start)==3 && start+1==end { return w.literal(start)? }
+    if w.k(start)==4 {
+        let text=""
+        let i=start
+        while i<end {
+            let tok=w.ts[i]
+            let lo=tok.lo+if i==start { 1u64 } else { 0u64 }
+            if tok.tag!=4 && tok.tag!=3 { fail .Unsupported }
+            let hi=tok.hi-if tok.tag==4 { 2u64 } else { 1u64 }
+            if hi<lo { fail .Unsupported }
+            let part=w.src[lo..hi]
+            if part.contains("\\") { fail .Unsupported }
+            text.push(part)
+            if tok.tag==3 {
+                if i+1!=end { fail .Unsupported }
+                return text
+            }
+            let expr=msg.expression(w,mut a,i+1,tok.pair,level+1)?
+            text.push(expr)
+            i=tok.pair+1
+        }
+        fail .Unsupported
+    }
+    if a.kind(w,start)=="plural" && w.k(start+1)=='(' && w.after(start+1)==end {
+        let next=w.until(start+2,end-1)
+        if w.k(next)!=',' { fail .Unsupported }
+        let fields=w.fields(next+1)?
+        return msg.plural(w,mut a,start+2,next,fields,level)?
+    }
+    let key=msg.bind(w,mut a,start,end)?
+    "{$key}"
+}
+
+fn clean_text(raw:str) -> str {
+    let lines=raw.replace("\r\n","\n").replace("\r","\n").replace("\t"," ").split("\n")
+    let out=""
+    for i in 0..lines.len() {
+        let line=lines[i]
+        let lo=0u64
+        let hi=line.len()
+        if i>0 { while lo<hi && line.byte(lo)==' ' { lo+=1 } }
+        if i+1<lines.len() { while lo<hi && line.byte(hi-1)==' ' { hi-=1 } }
+        if hi>lo {
+            if out!="" { out.push(" ") }
+            out.push(line[lo..hi])
+        }
+    }
+    out.replace("&rarr;","→").replace("&amp;","&").replace("&quot;","\"")
+}
+fn Message.element(mut msg:Message,w:Words,mut a:Macro,start:u64,level:u64) -> Chunk fails { Skip } {
+    if level>64 || w.k(start)!='<' { fail .Unsupported }
+    let kind=a.kind(w,start+1)
+    let fragment=w.k(start+1)=='>'
+    let special=kind=="Plural" || kind=="Trans"
+    let fields=Vec.new<Field>()
+    let i=start+1
+    if !fragment { i+=1 }
+    while i<w.end && w.k(i)!='/' && w.k(i)!='>' {
+        if special {
+            if w.k(i)!=1 || w.k(i+1)!='=' { fail .Unsupported }
+            let braced=w.k(i+2)=='{'
+            let end=w.after(i+2)
+            fields.push(Field { name:w.name(i),start:if braced { i+3 } else { i+2 },end:if braced { end-1 } else { end } })
+            i=end
+        } else {
+            i=w.after(i)
+        }
+    }
+    let closed=w.k(i)=='/'
+    if closed { i+=1 }
+    if w.k(i)!='>' { fail .Unsupported }
+    if level==0 { msg.metadata(w,fields)? }
+    let text=""
+    let suffix=""
+    if kind=="Plural" {
+        let found=false
+        for f in fields {
+            if f.name=="value" {
+                text=msg.plural(w,mut a,f.start,f.end,fields,level)?
+                found=true
+                break
+            }
+        }
+        if !found || !closed { fail .Unsupported }
+    } else if !special && !fragment {
+        let id=msg.components.len()
+        if closed {
+            msg.components.push(a.nested(w,start,i+1)?)
+            text="<$id/>"
+        } else {
+            let opening=a.nested(w,start,i+1)?
+            let tag=opening[0..opening.len()-1]
+            msg.components.push("$tag/>")
+            text="<$id>"
+            suffix="</$id>"
+        }
+    }
+    if closed { return Chunk { text,end:i+1 } }
+    i+=1
+    while i<w.end {
+        let pos=w.ts[i-1].hi
+        while i<w.end && w.k(i)!='<' && w.k(i)!='{' { i+=1 }
+        text.push(clean_text(w.src[pos..w.ts[i].lo]))
+        if w.k(i)=='{' {
+            let last=w.ts[i].pair
+            if last>i+1 { text.push(msg.expression(w,mut a,i+1,last,level+1)?) }
+            i=last+1
+        } else if w.k(i+1)=='/' {
+            i+=2
+            while i<w.end && w.k(i)!='>' { i+=1 }
+            if i>=w.end { fail .Unsupported }
+            text.push(suffix)
+            return Chunk { text,end:i+1 }
+        } else {
+            let child=msg.element(w,mut a,i,level+1)?
+            text.push(child.text)
+            i=child.end
+        }
+    }
+    fail .Unsupported
+}
+fn Macro.render(mut a:Macro,w:Words,mut m:Module,i:u64,kind:str,jsx:bool) -> u64 fails { Skip } {
+    let msg=Message { values:Vec.new<Item>(), components:Vec.new<str>() }
+    let end=i+2
+    let text=""
+    let start=i
+    if jsx {
+        start-=1
+        let chunk=msg.element(w,mut a,start,0)?
+        end=chunk.end
+        text=chunk.text.clone()
+    } else if w.k(i+1)=='(' {
+        end=w.after(i+1)
+        if kind=="plural" { text=msg.expression(w,mut a,i,end,0)? }
+        else {
+            if kind=="hook" && w.k(i+2)!='{' { return i+1 }
+            let fields=w.fields(i+2)?
+            msg.metadata(w,fields)?
+            let found=false
+            for f in fields {
+                if f.name=="message" {
+                    text=msg.expression(w,mut a,f.start,f.end,0)?
+                    found=true
+                }
+            }
+            if !found && kind=="hook" { return i+1 }
+        }
+    } else {
+        end=i+1
+        while w.k(end)==4 { end=w.after(end) }
+        end+=1
+        text=msg.expression(w,mut a,i+1,end,0)?
+    }
+    let id=if msg.id=="" { message_id(text,msg.context) } else { msg.id.clone() }
+    a.ids.push(id.clone())
+    let desc=emit(Rewrite { op:"message",name:id,arg:text,items:msg.values })
+    let replacement=desc.clone()
+    if jsx {
+        a.jsx=true
+        replacement="<${a.trans} {...$desc}"
+        if !msg.components.is_empty() {
+            replacement.push(" components={[")
+            for j in 0..msg.components.len() {
+                if j!=0 { replacement.push(",") }
+                replacement.push(msg.components[j])
+            }
+            replacement.push("]}")
+        }
+        replacement.push("/>")
+    } else if kind=="hook" {
+        replacement="${w.name(i)}($desc)"
+    } else if kind=="t" || kind=="plural" {
+        a.translate=true
+        replacement="${a.i18n}._($desc)"
+    }
+    m.edit(start,end,replacement)
+    end
+}
+fn expand_macros(w:Words,mut m:Module,mut ids:Vec<str>) fails { Skip } {
+    let a=Macro { names:Map.new<str,str>(),hook:w.fresh("_useLingui"),trans:w.fresh("_VTrans"),i18n:w.fresh("_Vi18n"),ids:Vec.new<str>() }
+    a.imports(w,mut m)?
+    a.visit(w,mut m,1,w.end)?
+    for id in a.ids { ids.push(id.clone()) }
+    let prolog=""
+    if a.translate { prolog="import {i18n as ${a.i18n}} from \"@lingui/core\";" }
+    if a.jsx {
+        if a.translate { prolog.push("\n") }
+        prolog.push("import {Trans as ${a.trans}} from \"@lingui/react\";")
+    }
+    if prolog!="" { m.imports.push(Prolog { source:1,text:prolog }) }
+}
+fn Macro.nested(mut a:Macro,w:Words,start:u64,end:u64) -> str fails { Skip } {
+    if start>=end || end>w.end || a.depth>=64 { fail .Unsupported }
+    let m=edits()
+    a.depth+=1
+    a.visit(w,mut m,start,end)?
+    a.depth-=1
+    let at=w.ts[start].lo
+    let out=""
+    for c in m.changes {
+        if c.start<start || c.end>end || w.ts[c.start].lo<at { fail .Unsupported }
+        out.push(w.src[at..w.ts[c.start].lo])
+        out.push(c.text)
+        at=w.ts[c.end-1].hi
+    }
+    out.push(w.src[at..w.ts[end-1].hi])
+    out
+}
+fn Macro.visit(mut a:Macro,w:Words,mut m:Module,start:u64,end:u64) fails { Skip } {
+    let i=start
+    while i<end {
+        let next=w.k(i+1)
+        if w.k(i)==1 && (next=='(' || next==4 || next==3 || w.k(i-1)=='<') && !w.dot(i-1) {
+            let kind=a.kind(w,i)
+            if kind=="useLingui" && next=='(' { a.hook_call(w,mut m,i)? }
+            else if kind=="Trans" || kind=="Plural" {
+                if w.k(i-1)=='<' { i=a.render(w,mut m,i,kind,true)?; continue }
+            } else if kind!="" && (next=='(' || ((next==3 || next==4) && w.src.byte(w.ts[i+1].lo)==96)) {
+                i=a.render(w,mut m,i,kind,false)?
+                continue
+            }
+        }
+        i+=1
+    }
+}
+
+test "Lingui IDs use the message, separator and context" {
+    assert message_id("Starter Pack by @{0}","")=="nT+DQQ"
+    assert message_id("Send","action")!=message_id("Send","title")
+}

@@ -1,0 +1,110 @@
+namespace vena
+
+// Type-only positions use a separate, bounded grammar. Never scan forward
+// to an arbitrary semicolon: the next statement may start after an ASI break.
+fn Parser.reference(mut p: Parser) fails { Skip } {
+    if p.depth >= 96 { fail .Unsupported }
+    p.depth += 1
+    let _ = p.eat("typeof")
+    if p.tok.kind is .String | .Number { p.next() }
+    else {
+        let _ = p.ident()?
+        while p.eat(".") { let _ = p.ident()? }
+        if p.at("<") { p.arguments_type()? }
+    }
+    while p.eat("[") { p.expect("]")? }
+    p.depth -= 1
+}
+fn Parser.arguments_type(mut p: Parser) fails { Skip } {
+    p.expect("<")?
+    p.reference()?
+    while p.eat(",") { p.reference()? }
+    p.expect(">")?
+}
+fn Parser.alias_type(mut p: Parser) fails { Skip } {
+    p.data_only = false
+    let _ = p.ident()?
+    if p.eat("<") {
+        let _ = p.ident()?
+        if p.eat("=") { p.reference()? }
+        p.expect(">")?
+    }
+    p.expect("=")?
+    p.reference()?
+    while p.eat("|") { p.reference()? }
+    if !p.eat(";") && !p.tok.newline && p.tok.kind != .End { fail .Unsupported }
+}
+
+// Only commit to a TS type argument list immediately before a call when
+// the generic contains dotted types, or the file is unambiguously TS.
+fn Parser.generic_call(mut p: Parser) -> bool {
+    if !p.typed || !p.at("<") { return false }
+    let tok = p.tok
+    let old_depth = p.depth
+    let last = p.previous
+    if (try p.arguments_type()) is .Ok(_) && p.at("(") { return true }
+    p.tok = tok
+    p.previous = last
+    p.depth = old_depth
+    false
+}
+
+fn Parser.local_name(mut p: Parser) -> str fails { Skip } {
+    let name = p.ident()?
+    if name == "require" || name == "module" || name == "exports" || name == "eval" || name == "arguments" { fail .Unsupported }
+    name
+}
+
+fn Parser.named_import(mut p: Parser) fails { Skip } {
+    p.data_only = false
+    p.mark()
+    p.out.push("const ")
+    if p.eat("*") {
+        p.expect("as")?
+        let name = p.local_name()?
+        p.out.push(name)
+    } else {
+        p.expect("{")?
+        p.out.push("{")
+        while !p.at("}") {
+            let name = p.local_name()?
+            if name == "type" { fail .Unsupported }
+            p.out.push(name)
+            if p.eat("as") {
+                let local = p.local_name()?
+                p.out.push(":$local")
+            }
+            if !p.at(",") { break }
+            p.emit()
+        }
+        p.expect("}")?
+        p.out.push("}")
+    }
+    p.expect("from")?
+    let spec = p.literal()?
+    p.deps.push(spec.clone())
+    p.out.push("=require(\"$spec\")")
+    p.finish()?
+}
+
+fn Parser.export_list(mut p: Parser) fails { Skip } {
+    p.data_only = false
+    p.expect("{")?
+    while !p.at("}") {
+        p.mark()
+        let local = p.local_name()?
+        let name = if p.eat("as") { p.ident()? } else { local.clone() }
+        if name == "__esModule" || name == "__proto__" { fail .Unsupported }
+        p.out.push("Object.defineProperty(exports,\"$name\",{enumerable:true,get:()=>$local});")
+        if !p.eat(",") { break }
+    }
+    p.expect("}")?
+    if p.at("from") { fail .Unsupported }
+    if !p.eat(";") && !p.tok.newline && p.tok.kind != .End { fail .Unsupported }
+}
+
+test "generic calls, aliased imports and type-only exports" {
+    let data = compile("import {make as m} from 'lib'; type T = typeof m; export const f = m<T>(() => 4); export type R = Array<T>;",1)?
+    let text = std.text.from_utf8_lossy(data.view_of())
+    assert text.contains("const {make:m}=require(\"lib\");const f=m(()=>4);exports.f=f;")
+}

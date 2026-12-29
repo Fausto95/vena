@@ -1,0 +1,941 @@
+{
+  "app": "f48f479098a5b3d0c9d038343a30c838c7feedcd",
+  "name": "bsky.app",
+  "host": "Apple M3 Pro",
+  "arch": "arm64",
+  "node": "v24.22.1",
+  "metro": "0.88.2",
+  "babel": "7.29.7",
+  "expo": "59.0.7",
+  "reactNative": "0.89.1",
+  "hermes": "260318099.0.9",
+  "platform": "darwin",
+  "workers": 8,
+  "rounds": 3,
+  "minify": false,
+  "dev": false,
+  "profile": "hermes-stable",
+  "samples": [
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 1,
+      "ms": 32528.27,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "ms": 847.57,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47047409,
+      "sha256": "214071bd1516c052669df66478f2654a98fa3776269eb5a642fee38b14ef71bd",
+      "map": "eced026f7c6938b4a93ead6b049db5ac3f38a8a4236da9ecca91dcb4105851b5",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 153.71470800000054,
+          "worklets": 178.89559599999703,
+          "syntax": 949.7180530000029,
+          "modulesAndReact": 577.2466690000024,
+          "maps": 251.48409100000038
+        },
+        "resolveMs": 345.31314900000183,
+        "readWorkerMs": 1289.628543999987,
+        "transformWorkerMs": 2818.1432779999977,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 2133.6962080000058
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 177.4264539999988
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 195.1536670000004
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 194.1824570000002
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 108.44349200000016
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 9.241000000000156
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 636.815291,
+        "worklets": 1012,
+        "orderAndCleanupMs": 13.230874999999969,
+        "serializeMs": 37.68795799999998,
+        "writeAndHashMs": 46.191374999999994
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "ms": 1066.83,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47063382,
+      "sha256": "eb66a3822b051324fd1ad435919ef59f83f88feced05bc04b0c043d961870898",
+      "map": "6648a04f30ee44de12aaba593cac23f9f782808313fde662c3b41b60ba99e07a",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 209.23419199999827,
+          "worklets": 281.999990000002,
+          "syntax": 1600.3686359999892,
+          "modulesAndReact": 948.124426000006,
+          "maps": 386.37948999999963
+        },
+        "resolveMs": 488.2369060000059,
+        "readWorkerMs": 685.0068770000078,
+        "transformWorkerMs": 4630.016312000004,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 3579.5410759999927
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 243.9943630000002
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 287.95302899999945
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 377.5095819999999
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 16.149415999999775
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 124.86884599999973
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 906.119459,
+        "worklets": 1019,
+        "orderAndCleanupMs": 16.691790999999967,
+        "serializeMs": 41.807750000000055,
+        "writeAndHashMs": 45.83970800000009
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 1,
+      "ms": 31480.25,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "ms": 1189.11,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47047409,
+      "sha256": "214071bd1516c052669df66478f2654a98fa3776269eb5a642fee38b14ef71bd",
+      "map": "eced026f7c6938b4a93ead6b049db5ac3f38a8a4236da9ecca91dcb4105851b5",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 196.259312000007,
+          "worklets": 273.4410969999957,
+          "syntax": 1683.8747190000106,
+          "modulesAndReact": 1002.7448489999988,
+          "maps": 461.7474739999991
+        },
+        "resolveMs": 465.4165900000032,
+        "readWorkerMs": 619.8006410000038,
+        "transformWorkerMs": 4904.604940999999,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 3763.960653999987
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 293.3605459999998
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 282.3177900000002
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 97.7918250000009
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 454.1334600000001
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 13.040665999999874
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 956.961167,
+        "worklets": 1012,
+        "orderAndCleanupMs": 24.09887500000002,
+        "serializeMs": 58.287166999999954,
+        "writeAndHashMs": 72.80795899999998
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31618.92,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31988.47,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "ms": 1253.07,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47063382,
+      "sha256": "eb66a3822b051324fd1ad435919ef59f83f88feced05bc04b0c043d961870898",
+      "map": "6648a04f30ee44de12aaba593cac23f9f782808313fde662c3b41b60ba99e07a",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 280.67520600000813,
+          "worklets": 345.4941879999902,
+          "syntax": 1726.5490360000138,
+          "modulesAndReact": 948.1691700000049,
+          "maps": 409.3975260000009
+        },
+        "resolveMs": 536.7917430000074,
+        "readWorkerMs": 579.5650149999976,
+        "transformWorkerMs": 4845.933106000006,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 3633.892638999995
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 380.33830600000124
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 340.10884100000015
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 366.7720349999997
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 12.118499999999926
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 112.70278500000143
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 1039.331875,
+        "worklets": 1019,
+        "orderAndCleanupMs": 19.442999999999984,
+        "serializeMs": 74.52016700000013,
+        "writeAndHashMs": 45.57224999999994
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 3,
+      "ms": 31470.78,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026225,
+      "sha256": "bfefbf87dbb4ef56947546a0d26cd9c00d68d79b07ab2df49b0bf4d58e040d24",
+      "map": "bb0efcbc4c9a69545436347af411d577ae0b5cb30ce4d8559a02dc9b0f414172"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "ms": 745.8,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47047409,
+      "sha256": "214071bd1516c052669df66478f2654a98fa3776269eb5a642fee38b14ef71bd",
+      "map": "eced026f7c6938b4a93ead6b049db5ac3f38a8a4236da9ecca91dcb4105851b5",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 151.8275529999974,
+          "worklets": 182.84151800000097,
+          "syntax": 971.1196960000009,
+          "modulesAndReact": 579.667904000003,
+          "maps": 245.8262140000034
+        },
+        "resolveMs": 316.13262000000077,
+        "readWorkerMs": 396.26631099999685,
+        "transformWorkerMs": 2803.063155000008,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 2135.913623999996
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 179.6631299999999
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 193.7578400000003
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 202.152293
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 83.76005800000115
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.816210000000268
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 561.8133750000001,
+        "worklets": 1012,
+        "orderAndCleanupMs": 13.302082999999925,
+        "serializeMs": 38.31816700000002,
+        "writeAndHashMs": 76.427458
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "ms": 1375.89,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47063382,
+      "sha256": "eb66a3822b051324fd1ad435919ef59f83f88feced05bc04b0c043d961870898",
+      "map": "6648a04f30ee44de12aaba593cac23f9f782808313fde662c3b41b60ba99e07a",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 199.92119599999907,
+          "worklets": 279.3822909999996,
+          "syntax": 1455.7710250000023,
+          "modulesAndReact": 893.8113739999977,
+          "maps": 383.92626000000087
+        },
+        "resolveMs": 444.7962989999988,
+        "readWorkerMs": 549.3843259999998,
+        "transformWorkerMs": 4274.915852000007,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 3235.816434000009
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 294.6029540000005
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 306.90496299999893
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 331.2647120000002
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.567874999999901
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 97.7589139999996
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 865.8393749999999,
+        "worklets": 1019,
+        "orderAndCleanupMs": 13.041875000000005,
+        "serializeMs": 41.08791599999995,
+        "writeAndHashMs": 391.5329160000001
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 3,
+      "ms": 32089.99,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    }
+  ],
+  "comparisons": [
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17290,
+      "matchingTargets": 29985,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6322,
+        "stock": 6322,
+        "sameFrequencies": true,
+        "unique": 3958,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17292,
+      "matchingTargets": 29980,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6326,
+        "stock": 6326,
+        "sameFrequencies": true,
+        "unique": 3965,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17290,
+      "matchingTargets": 29985,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6322,
+        "stock": 6322,
+        "sameFrequencies": true,
+        "unique": 3958,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17292,
+      "matchingTargets": 29980,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6326,
+        "stock": 6326,
+        "sameFrequencies": true,
+        "unique": 3965,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17290,
+      "matchingTargets": 29985,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6322,
+        "stock": 6322,
+        "sameFrequencies": true,
+        "unique": 3958,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [],
+      "slotDifferences": [],
+      "matchingEdges": 17292,
+      "matchingTargets": 29980,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "lifted": {
+          "stock": [
+            "2m/1jx",
+            "QPZ2Bk",
+            "MXSt4t"
+          ],
+          "vena": []
+        },
+        "total": 6326,
+        "stock": 6326,
+        "sameFrequencies": true,
+        "unique": 3965,
+        "unrecognized": []
+      }
+    }
+  ],
+  "reference": "Reused the stock Metro measurements in expo.json. All Vena samples ran again.",
+  "registry": {
+    "ios-metro": {
+      "factories": 7810,
+      "targets": 31122,
+      "startup": [
+        64,
+        1274,
+        0
+      ],
+      "tableHash": "e5af7d6366859a7b80cd94e458e19a7a8b3bdfd3093915459bf803881a9d5f10"
+    },
+    "ios-vena": {
+      "factories": 7816,
+      "targets": 31133,
+      "startup": [
+        64,
+        1280,
+        0
+      ],
+      "tableHash": "583bcb3808a4a2da1cdc95f13bde52f6d8506f882c5c522737f2543c4511b7f2"
+    },
+    "android-vena": {
+      "factories": 7808,
+      "targets": 31133,
+      "startup": [
+        64,
+        1279,
+        0
+      ],
+      "tableHash": "b2bec231b0e1090a6c61459948e8765d56994d7c7a010647d796203f0c3c2ee0"
+    },
+    "android-metro": {
+      "factories": 7802,
+      "targets": 31122,
+      "startup": [
+        64,
+        1273,
+        0
+      ],
+      "tableHash": "82db4f9c7b30675de54cbf2c19ed970ad66227341b8c1380ca36cbbce884dedc"
+    }
+  },
+  "bytecode": {
+    "ios-metro": {
+      "bytes": 41237339,
+      "sha256": "cac5cacae69ad9ca2cb2a17104d68334be52254c54047305225b4dd157daecc7"
+    },
+    "ios-vena": {
+      "bytes": 41925893,
+      "sha256": "9f6c6f732589a7f9c687c32d393301a782660722602a633440e91c370f6578cf"
+    },
+    "android-vena": {
+      "bytes": 41993943,
+      "sha256": "c1765fecf10877d42ecc14c5e22a74598e3baf653b2c77752942b7086ce959ac"
+    },
+    "android-metro": {
+      "bytes": 41255159,
+      "sha256": "8be31be8e7e499db13d2b47c7a1dd2be33fafd22ace3cfe15a3e7074fccfeaf2"
+    }
+  }
+}

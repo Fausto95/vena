@@ -1,0 +1,550 @@
+namespace vena
+
+@derive(std.Json)
+struct Dependency { spec: str, esm: bool, optional: bool, weak: bool = false, dynamic: bool = false }
+struct Change { start: u64, end: u64, text: str }
+struct CopyRead { change:u64, request:u64 }
+struct Prolog { source: u64, text: str, deferred:u64=0 }
+struct Module {
+    bundle: bool, expo: bool, vendor: bool, platform: str, file: str, worklets: str
+    deps: Vec<Dependency>, ranks:Vec<u64>, changes: Vec<Change>
+    exports: Vec<Prolog>, imports: Vec<Prolog>
+    compile_all:bool=false, annotations_only:bool=false
+    react:bool=false, last_slot:u64=0, app_path: str = "", flow: bool = false, alias: str = "", esm: bool = false, wrapped: bool = false, serial: u64 = 0, prefix: str = "_vM"
+}
+
+fn Words.literal(w: Words, i: u64) -> str fails { Skip } {
+    if w.k(i) != 3 { fail .Unsupported }
+    let a = w.ts[i]
+    if a.hi < a.lo + 2 { fail .Unsupported }
+    let inner = w.src[a.lo+1..a.hi-1].clone()
+    if !inner.contains("\\") { return inner.clone() }
+    let quoted = if w.src.byte(a.lo) == 34 { w.name(i) } else {
+        let v = inner.replace("\\'","'").replace("\"","\\\"")
+        "\"$v\""
+    }
+    let .Ok(value) = try std.json.decode<str>(quoted) else { fail .Unsupported }
+    value
+}
+fn Words.key(w: Words, i: u64) -> str fails { Skip } {
+    if w.k(i) == 3 { return w.literal(i)? }
+    if w.k(i) != 1 && w.k(i) != '*' { fail .Unsupported }
+    w.name(i)
+}
+fn Module.ref(mut m: Module, spec: str, esm: bool, optional: bool) -> str {
+    m.reference(spec,esm,optional,false,false)
+}
+// Coalesce a relative import and a #/ alias to the same spelling before
+// assigning dependency slots. Leave imports outside the alias root alone.
+fn local_spec(file:str, spec:str) -> str {
+    if file=="" || !(spec.starts_with("./") || spec.starts_with("../")) { return spec.clone() }
+    let dir=file.len()
+    let pos=0u64
+    while dir>0 && file.byte(dir-1)!='/' { dir-=1 }
+    while pos+3<=spec.len() && spec.byte(pos)=='.' && spec.byte(pos+1)=='.' && spec.byte(pos+2)=='/' {
+        if dir==0 { return spec.clone() }
+        dir-=1
+        while dir>0 && file.byte(dir-1)!='/' { dir-=1 }
+        pos+=3
+    }
+    if pos==0 { pos=2 }
+    "#/${file[0..dir]}${spec[pos..spec.len()]}"
+}
+fn Module.reference(mut m: Module, raw:str, esm:bool, optional:bool, weak:bool, dynamic:bool) -> str {
+    let spec=local_spec(m.app_path,raw)
+    let i = 0u64
+    while i < m.deps.len() && !(m.deps[i].weak == weak && m.deps[i].dynamic == dynamic && m.deps[i].spec == spec && (!m.bundle || m.deps[i].esm == esm)) { i += 1 }
+    if i == m.deps.len() {
+        m.deps.push(Dependency { spec: spec.clone(), esm, optional, weak, dynamic })
+        if m.bundle && m.expo { m.ranks.push(4294967295u64) }
+    }
+    else if !optional { m.deps[i].optional = false }
+    m.last_slot=i
+    if m.bundle && m.expo { return "\u{0}$i]" }
+    if m.bundle { "_vDeps[$i]" } else { std.json.encode(spec) }
+}
+fn Module.next_id(mut m: Module) -> str {
+    let id = "${m.prefix}${m.serial}"
+    m.serial += 1
+    id
+}
+fn Module.edit(mut m: Module, begin: u64, end: u64, text: str) {
+    m.changes.push(Change { start: begin, end, text: text.clone() })
+}
+fn Words.pairs(w: Words, open: u64, imports: bool) -> Vec<Item> fails { Skip } {
+    let out = Vec.new<Item>()
+    let i = open + 1
+    let end = w.ts[open].pair
+    while i < end {
+        let first = w.key(i)?
+        i += 1
+        let last = first.clone()
+        if w.is_at(i,"as") {
+            last = w.key(i+1)?
+            i += 2
+        }
+        if imports { out.push(Item { key: first, value: last }) }
+        else { out.push(Item { key: last, value: first }) }
+        if i < end && w.k(i) != ',' { fail .Unsupported }
+        i += 1
+    }
+    out
+}
+fn Words.static_import(w: Words, i: u64) -> bool {
+    w.ts[i].parent == 0 && w.is_at(i,"import") && !w.dot(i-1) && w.k(i+1) != '(' && w.k(i+1) != '.'
+}
+fn Words.terminator(w: Words, start: u64) -> u64 {
+    let i = start
+    if (w.is_at(i,"with") || w.is_at(i,"assert")) && w.k(i+1)=='{' { i = w.after(i+1) }
+    if w.k(i) == ';' { i+1 } else { i }
+}
+fn Module.read_import(mut m: Module, w: Words, mut b: Bindings, start: u64, collect: bool) -> u64 fails { Skip } {
+    let i = start+1
+    let items = Vec.new<Item>()
+    if w.k(i) != 3 {
+        if w.k(i) == 1 {
+            items.push(Item { key: "default", value: w.name(i) })
+            i += 1
+            if w.k(i) == ',' { i += 1 }
+        }
+        if w.k(i) == '*' && w.is_at(i+1,"as") {
+            items.push(Item { key: "*", value: w.name(i+2) })
+            i += 3
+        } else if w.k(i) == '{' {
+            let pairs = w.pairs(i,true)?
+            for item in pairs { items.push(Item { key: item.key.clone(), value: item.value.clone() }) }
+            i = w.after(i)
+        }
+        if !w.is_at(i,"from") { fail .Unsupported }
+        i += 1
+    }
+    let spec = w.literal(i)?
+    let end = w.terminator(i+1)
+    if m.platform != "" {
+        let own = m.file.contains("/react-native/") || m.file.contains("/expo-modules-core/")
+        for item in items {
+            if (spec == "react-native" && item.key == "Platform") ||
+               (own && item.key == "default" && (spec.ends_with("/Platform") || spec.ends_with("/Platform.js"))) {
+                b.add(item.value,"",true)
+            } else if item.key == "DEBUG_BUILD" && m.file.contains("/node_modules/@sentry/") &&
+                spec.starts_with(".") && (spec.ends_with("/debug-build.js") || spec.ends_with("/debug-build")) {
+                b.add(item.value,"false",false)
+            }
+        }
+        return end
+    }
+    let arg = m.ref(spec,true,false)
+    if collect && m.bundle {
+        let eager=items.is_empty() || eager_specifier(spec)
+        for item in items { if item.key=="default" || item.key=="*" { eager=true } }
+        if eager { m.rank(m.last_slot,w.end+start) }
+        for item in items {
+            let value = emit(Rewrite { op: "read", name: item.key.clone(), arg: arg.clone(), items: Vec.new<Item>() })
+            b.add(item.value,value,false)
+            b.values[b.values.len()-1].request=m.last_slot+1
+        }
+    } else {
+        m.esm = true
+        if !m.bundle || items.is_empty() {
+            let name = m.next_id()
+            let text = emit(Rewrite { op: "import", name, arg, items })
+            m.imports.push(Prolog { source: start, text })
+        } else if m.expo && m.ranks[m.last_slot]==4294967295u64 {
+            // A plugin can move the final use into a generated module.
+            // Retain the original import position until reads are resolved.
+            m.imports.push(Prolog { source:start,text:"",deferred:m.last_slot+1 })
+        }
+        m.edit(start,end,"")
+    }
+    end
+}
+fn Module.read_export(mut m: Module, w: Words, b: Bindings, start: u64, mut direct:Vec<bool>) -> u64 fails { Skip } {
+    m.esm = true
+    let i = start + 1
+    let items = Vec.new<Item>()
+    let replacement = ""
+    let arg = ""
+    let op = "export"
+    if w.k(i) == '{' || w.k(i) == '*' {
+        if w.k(i) == '*' {
+            i += 1
+            if w.is_at(i,"as") {
+                items.push(Item { key: w.key(i+1)?, value: "*" })
+                i += 2
+            } else { op = "star" }
+        } else {
+            items = w.pairs(i,false)?
+            i = w.after(i)
+        }
+        if w.is_at(i,"from") {
+            arg = m.ref(w.literal(i+1)?,true,false)
+            let early=op=="export" && !eager_specifier(m.deps[m.last_slot].spec)
+            m.rank(m.last_slot,if early { start } else { w.end+start })
+            if m.last_slot+1<direct.len() { direct[m.last_slot+1]=true }
+            i += 2
+        } else {
+            for j in 0..items.len() {
+                let id = b.names.get(items[j].value) ?? 0
+                if id > 1 {
+                    items[j].value = b.values[id].read.clone()
+                    direct[b.values[id].request]=true
+                    if b.values[id].request>0 { m.rank(b.values[id].request-1,start) }
+                }
+            }
+        }
+        i = w.terminator(i)
+    } else {
+        let default = w.is_at(i,"default")
+        if default { i += 1 }
+        let d = if w.is_at(i,"async") && w.is_at(i+1,"function") { i+1 } else { i }
+        let name = if w.k(d+1) == '*' { d+2 } else { d+1 }
+        if (w.is_at(d,"function") || w.is_at(d,"class")) && w.k(name) == 1 && !w.is_at(name,"extends") {
+            items.push(Item { key: if default { "default" } else { w.name(name) }, value: w.name(name) })
+        } else if default {
+            let id = m.next_id()
+            replacement = "const $id="
+            items.push(Item { key: "default", value: id })
+        } else if w.is_at(i,"var") || w.is_at(i,"const") || w.is_at(i,"let") {
+            let names = Vec.new<u64>()
+            w.variables(i+1,mut names)?
+            for id in names { items.push(Item { key: w.name(id), value: w.name(id) }) }
+        } else { fail .Unsupported }
+    }
+    let name = if m.bundle && arg != "" && op == "export" { "lazy" } else { m.next_id() }
+    let text = emit(Rewrite { op: op.clone(), name, arg: arg.clone(), items })
+    if arg != "" { m.imports.push(Prolog { source: start, text }) }
+    else { m.exports.push(Prolog { source: start, text }) }
+    m.edit(start,i,replacement)
+    i
+}
+
+fn Module.select_platform(mut m: Module, w: Words, i: u64) -> u64 fails { Skip } {
+    if w.k(i+1) != '.' { return i+1 }
+    if w.is_at(i+2,"OS") {
+        m.edit(i,i+3,std.json.encode(m.platform))
+        return i+3
+    }
+    if !w.is_at(i+2,"select") || w.k(i+3) != '(' || w.k(i+4) != '{' || w.after(i+4) != w.ts[i+3].pair { return i+1 }
+    let items = Vec.new<Item>()
+    let pos = i + 5
+    let end = w.ts[i+4].pair
+    while pos < end {
+        if w.k(pos) != 1 && w.k(pos) != 3 { return i+1 }
+        let key = w.key(pos)?
+        for item in items { if item.key == key { return i+1 } }
+        if w.k(pos+1) != ':' && w.k(pos+1) != ',' && pos+1 != end { return i+1 }
+        let begin = if w.k(pos+1) == ':' { pos+2 } else { pos }
+        pos = w.until(begin,end)
+        if pos <= begin { return i+1 }
+        let value = w.src[w.ts[begin].lo..w.ts[pos-1].hi].clone()
+        items.push(Item { key, value })
+        pos += 1
+    }
+    let text = emit(Rewrite { op: "select", name: m.platform.clone(), arg: "", items })
+    m.edit(i,end+2,text)
+    end+2
+}
+
+
+fn Module.require_call(mut m: Module, w: Words, i: u64) -> u64 fails { Skip } {
+    let a = i+2
+    let close = w.ts[i+1].pair
+    if w.k(a) != 3 || !(a+1 == close || (a+2 == close && w.k(a+1) == ',')) {
+        if !m.bundle || !m.vendor { fail .Unsupported }
+        m.edit(i,i+1,"(function(){throw Error(\"Dynamic require unsupported\")})")
+        return i+1
+    }
+    let spec = w.literal(a)?
+    let marker = "react-native-worklets/.worklets/"
+    let worklet = m.worklets != "" && spec.starts_with(marker) && spec.ends_with(".js")
+    if worklet {
+        let suffix = spec[marker.len()..spec.len()].clone()
+        spec = "${m.worklets}$suffix"
+    }
+    let value = m.ref(spec,false,w.ts[i].attempted)
+    let at=if m.expo && m.bundle { w.require_use(i,close,spec) } else { i }
+    m.rank(m.last_slot,2*w.end+2*at+1)
+    if m.bundle || worklet { m.edit(a,a+1,value) }
+    close+1
+}
+
+fn Module.dynamic_import(mut m: Module, w: Words, i: u64) -> u64 fails { Skip } {
+    if w.k(i+1) == '.' && w.is_at(i+2,"meta") {
+        let url = std.json.encode("file://${m.file}")
+        m.edit(i,i+3,"({url:$url})")
+        return i+3
+    }
+    if w.k(i+1) != '(' { return i+1 }
+    let end = w.ts[i+1].pair+1
+    if i+3 >= end || (i+4 != end && w.k(i+3) != ',') { fail .Unsupported }
+    let arg = m.reference(w.literal(i+2)?,true,false,false,m.expo)
+    m.rank(m.last_slot,2*w.end+2*i+1)
+    let items = Vec.new<Item>()
+    if m.expo {
+        items.push(Item { key: "loader", value: m.ref("expo/internal/async-require-module",false,false) })
+        m.rank(m.last_slot,2*w.end+2*i+1)
+    }
+    let name = m.next_id()
+    let text = emit(Rewrite { op: if m.expo { "expoDynamic" } else { "dynamic" }, name, arg, items })
+    if m.alias == "" { m.edit(i,end,text) }
+    else { m.edit(i,end,text.replace("require(","${m.alias}(")) }
+    end
+}
+
+fn Words.inline_copy(w:Words,i:u64) -> bool {
+    if w.ts[i].parent!=0 || w.k(i+1)!=';' || i<3 { return false }
+    if w.is_at(i-1,"default") && w.is_at(i-2,"export") { return true }
+    let start=i
+    // Constant folding can expose an alias before Metro inlines requires.
+    if i>6 && w.k(i-1)=='|' && w.k(i-2)=='|' && w.is_at(i-3,"false") { start-=3 }
+    if start<=3 || w.k(start-1)!='=' || w.k(start-2)!=1 { return false }
+    if w.is_at(start-3,"const") { return true }
+    if !w.is_at(start-3,"var") && !w.is_at(start-3,"let") { return false }
+    let name=w.name(start-2)
+    for j in 1..w.end {
+        if j!=start-2 && w.is_at(j,name) && !w.dot(j-1) && ((w.k(j+1)=='=' && w.k(j+2)!='=') || w.k(j+1)==8 || w.k(j-1)==8) { return false }
+    }
+    true
+}
+
+// Collect imports before local declarations and uses. Hoisted declarations
+// and TDZs can shadow an earlier token, so resolution is deferred.
+fn Module.plan(mut m: Module, mut w: Words, before:str) fails { Skip } {
+    let b = Bindings { names: Map.new<str,u64>(), values: Vec.new<Binding>() }
+    b.add("","",false)
+    b.add("require","",false)
+    let i = 1u64
+    let platform = m.platform != ""
+    if m.bundle || platform {
+        while i < w.end {
+            if w.static_import(i) { i = m.read_import(w,mut b,i,true)? }
+            else if platform && m.file.contains("/node_modules/react-native/") && w.is_at(i,"const") && w.k(i+1)==1 && w.k(i+2)=='=' && w.is_at(i+3,"require") && w.k(i+4)=='(' && w.k(i+5)==3 && w.literal(i+5)?.ends_with("/Platform") && w.k(i+6)==')' && w.k(i+7)=='.' && w.is_at(i+8,"default") {
+                b.add(w.name(i+1),"",true)
+                i+=9
+            }
+            else { i = w.after(i) }
+        }
+    }
+    if platform && b.values.len() <= 2 { return }
+    let calls = w.src.contains("require")
+    if b.values.len() > 2 || calls { w.scopes(mut b)? }
+    let direct=Vec.filled<bool>(m.deps.len()+1,false)
+    let copies=Vec.new<CopyRead>()
+    if !platform {
+        let lazy=lazy_requires(before)
+        while w.src.contains(m.prefix) { m.prefix.push("_") }
+        i = 1
+        while i < w.end {
+            if w.static_import(i) {
+                let side=w.k(i+1)==3
+                i = m.read_import(w,mut b,i,false)?
+                if side && m.bundle { direct[m.last_slot+1]=true }
+            }
+            else if w.is_at(i,"export") && !w.dot(i-1) { i = m.read_export(w,b,i,mut direct)? }
+            else if before!="" && w.discard_unused(i,lazy) > i {
+                let next=w.discard_unused(i,lazy)
+                m.edit(i,next,"")
+                i=next
+            } else {
+                if m.bundle && (w.is_at(i,"const") || w.is_at(i,"let") || w.is_at(i,"class") || w.is_at(i,"function")) &&
+                   (w.is_at(i+1,"module") || w.is_at(i+1,"exports") || w.is_at(i+1,"global") || w.is_at(i+1,"require")) {
+                    m.wrapped = true
+                }
+                i = w.after(i)
+            }
+        }
+    }
+    // An imported function can be referenced inside a scope that binds
+    // require. Capture the factory loader before entering that scope.
+    if !platform && m.bundle && !b.values[1].spans.is_empty() && (b.values.len() > 2 || w.src.contains("import") || m.react) {
+        m.alias = "${m.prefix}Load"
+        for n in 2..b.values.len() {
+            if b.values[n].read.starts_with("(0,require(") {
+                let read = b.values[n].read.clone()
+                b.values[n].read = "(0,${m.alias}${read[10..read.len()]}"
+            }
+        }
+    }
+    let limit = m.changes.len()
+    let decl = 0u64
+    i = 1
+    while i < w.end {
+        if decl < limit && m.changes[decl].start == i {
+            i = m.changes[decl].end
+            decl += 1
+            continue
+        }
+        if platform && w.static_import(i) {
+            // Inline expressions only. The import and any re-exports
+            // must remain legal module declarations.
+            i += 1
+            while i < w.end && w.k(i) != 3 { i = w.after(i) }
+            i += 1
+            continue
+        }
+        if platform && w.ts[i].parent == 0 && w.is_at(i,"export") && w.k(i+1) == '{' {
+            i = w.after(i+1)
+            continue
+        }
+        if w.k(i) == 1 {
+            let id = b.live(w,i)
+            if id > 1 && !w.property(i) {
+                if platform && b.values[id].platform { i = m.select_platform(w,i)?; continue }
+                let read = b.values[id].read
+                let req=b.values[id].request
+                if m.expo && req>0 && w.inline_copy(i) && read.starts_with("(0,") {
+                    copies.push(CopyRead { change:m.changes.len(),request:req })
+                 } else {
+                    direct[req]=true
+                    if req>0 {
+                        let at=if m.react { w.component_use(i) } else { i }
+                        m.rank(req-1,2*w.end+2*at+1)
+                    }
+                }
+                if w.shorthand(i) { m.edit(i,i+1,"${w.name(i)}:$read") }
+                else { m.edit(i,i+1,read) }
+            } else if !platform && m.bundle && id==1 && !w.property(i) && w.k(i+1)=='.' && w.is_at(i+2,"context") && w.k(i+3)=='(' {
+                i=m.context_call(w,i)?
+                continue
+            } else if !platform && m.bundle && id==1 && !w.property(i) && w.k(i+1)=='.' && w.is_at(i+2,"resolveWeak") && w.k(i+3)=='(' {
+                if w.k(i+4)!=3 || w.k(i+5)!=')' { fail .Unsupported }
+                let ref=m.reference(w.literal(i+4)?,false,w.ts[i].attempted,true,false)
+                m.rank(m.last_slot,2*w.end+2*i+1)
+                m.edit(i,i+6,ref)
+                i+=6
+                continue
+            } else if !platform && id == 1 && w.k(i+1) == '(' && !w.property(i) {
+                i = m.require_call(w,i)?
+                continue
+            } else if !platform && w.is_at(i,"import") && !w.property(i) {
+                i = m.dynamic_import(w,i)?
+                continue
+            }
+        }
+        i += 1
+    }
+    // A second inline of a named import through a module-scope alias
+    // originates at the variable declaration, so Metro treats that read as
+    // CommonJS. Only split a slot when the ESM read is also present.
+    for copy in copies {
+        let position=2*w.end+2*m.changes[copy.change].start+1
+        if !direct[copy.request] { m.rank(copy.request-1,position); continue }
+        let slot=copy.request-1
+        let spec=m.deps[slot].spec.clone()
+        let arg=m.ref(spec,false,false)
+        m.rank(m.last_slot,position)
+        let text=m.changes[copy.change].text.replace("(\u{0}$slot])[", "($arg)[")
+        m.changes[copy.change].text=text
+    }
+    for j in 0..m.changes.len() { w.ts[m.changes[j].start].change = j+1 }
+    if m.react { m.compile_react(mut w)? }
+    for j in 0..m.imports.len() {
+        let request=m.imports[j].deferred
+        if request==0 || m.ranks[request-1]!=4294967295u64 { continue }
+        // Unreferenced value imports still initialize the module. Number
+        // these with side effects, once per target, ahead of lazy reads.
+        let slot=request-1
+        m.ranks[slot]=w.end+m.imports[j].source
+        m.imports[j].text="require(\u{0}$slot]);"
+    }
+    m.order_slots()
+}
+
+
+// React Compiler may inline every useMemo/useCallback, then its TS eraser
+// drops the whole declaration. Check the original import header for value
+// specifiers before restoring the side effect. Never restore type imports.
+fn uses_react_hooks(src: str) -> bool {
+    let t = lex(src,0)
+    while t.kind != .End && t.kind != .Bad {
+        if t.kind == .String || src[t.start..t.end] == ";" { t = lex(src,t.end); continue }
+        if src[t.start..t.end] != "import" { break }
+        t = lex(src,t.end)
+        let typed = src[t.start..t.end] == "type"
+        let hook = false
+        let first = false
+        while t.kind != .End && t.kind != .Bad {
+            let word = src[t.start..t.end]
+            if t.kind == .String {
+                if hook && !typed && (word == "\"react\"" || word == "'react'") { return true }
+                t = lex(src,t.end)
+                break
+            }
+            if first && (word == "useMemo" || word == "useCallback") { hook = true }
+            first = word == "{" || word == ","
+            t = lex(src,t.end)
+        }
+    }
+    false
+}
+test "only value imports of eliminated hooks restore React initialization" {
+    assert uses_react_hooks("import type {Node} from 'x'\nimport {useMemo as memo} from 'react'")
+    assert !uses_react_hooks("import {type useMemo} from 'react';")
+    assert !uses_react_hooks("/* import {useMemo} from 'react' */")
+}
+
+
+test "module scope includes hoisting, nested shadows and a live read" {
+    let packet = std.bytes.of_str("\u{1}a.js\u{0}\u{0}import {x} from 'store'; export function f({x}){return x}; export const o={x};")
+    let buf = rewrite(packet)?
+    let result = std.text.from_utf8_lossy(buf.view_of())
+    assert result.contains("function f({x}){return x}")
+    assert result.contains("{x:(0,require(_vDeps[0])[\"x\"])}")
+}
+test "required edges win over optional references and exports resolve bindings" {
+    let packet = std.bytes.of_str("\u{1}a.js\u{0}\u{0}import {v} from 'a'; export {v}; try{require('x')}catch{};require('x');")
+    let buf = rewrite(packet)?
+    let result = std.text.from_utf8_lossy(buf.view_of())
+    assert result.contains("return (0,require(_vDeps[0])")
+    assert !result.contains("\"optional\":true")
+}
+test "unterminated packets and mismatched delimiters fail safely" {
+    let data = std.bytes.of_str("broken")
+    let result = try rewrite(data)
+    assert result is .Err(_)
+    let pair = try scan_js("export const v = (0];")
+    assert pair is .Err(_)
+}
+
+
+// Metro's inline requires are lazy. Keep an original side-effect call even
+// when Oxc prints it exactly like a binding left over from dead code.
+fn lazy_requires(source:str) -> Map<str,bool> {
+    let lazy=Map.new<str,bool>()
+    if source=="" { return lazy }
+    let .Ok(w)=try scan_source(source,true) else { return lazy }
+    let i=1u64
+    while i<w.end {
+        if w.is_at(i,"require") && w.k(i+1)=='(' && w.k(i+2)==3 && w.k(i+3)==')' && !w.dot(i-1) {
+            let spec=w.literal(i+2) ?? ""
+            let bound=w.ts[i].parent==0 && w.k(i-1)=='=' && i>3 &&
+                (w.is_at(i-3,"const") || (w.k(i-2)=='}' && w.is_at(w.ts[i-2].pair-1,"const")))
+            lazy.insert(spec.clone(),bound && (lazy.get(spec) ?? true))
+        }
+        i+=1
+    }
+    lazy
+}
+fn Words.discard_unused(w:Words, start:u64, lazy:Map<str,bool>) -> u64 {
+    let i=start
+    let name=0u64
+    if w.is_at(i,"const") {
+        if w.k(i+1)==1 && w.k(i+2)=='=' { name=i+1; i+=3 }
+        else if w.k(i+1)=='{' && w.k(i+2)==1 && w.k(i+3)=='}' && w.k(i+4)=='=' { name=i+2; i+=5 }
+        else { return start }
+    }
+    if name==0 && start>1 && w.k(start-1)!=';' && w.k(start-1)!='}' { return start }
+    if !w.is_at(i,"require") || w.k(i+1)!='(' || w.k(i+2)!=3 || w.k(i+3)!=')' { return start }
+    let spec=w.literal(i+2) ?? ""
+    if !(lazy.get(spec) ?? false) { return start }
+    i+=4
+    if w.k(i)=='.' && w.is_at(i+1,"default") { i+=2 }
+    if w.k(i)!=';' { return start }
+    if name!=0 {
+        let local=w.name(name)
+        for j in 1..w.end {
+            if (j<start || j>i) && w.is_at(j,local) && !w.property(j) { return start }
+        }
+    }
+    i+1
+}

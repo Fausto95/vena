@@ -1,0 +1,67 @@
+{
+  "portable": [
+    {
+      "round": 1,
+      "warmMs": 90,
+      "editMs": 81.53
+    },
+    {
+      "round": 2,
+      "warmMs": 80.14,
+      "editMs": 81.97
+    },
+    {
+      "round": 3,
+      "warmMs": 79.24,
+      "editMs": 81.7
+    },
+    {
+      "round": 4,
+      "warmMs": 111.66,
+      "editMs": 82.12
+    },
+    {
+      "round": 5,
+      "warmMs": 80.49,
+      "editMs": 84.97
+    }
+  ],
+  "expo": [
+    {
+      "platform": "ios",
+      "modules": 7800,
+      "sha256": "cafc3943309fb5ae8b3e299be0db8cee3c1784f4926fc27d194dbc9070a875e2",
+      "times": [
+        60.54,
+        62.55,
+        59.91,
+        60.08,
+        60.66
+      ]
+    },
+    {
+      "platform": "android",
+      "modules": 7792,
+      "sha256": "a18e1a9661086fcc73f87f7ed416d474f1b8cf8e84048b2ada183f7399709d98",
+      "times": [
+        59.77,
+        60.15,
+        61.96,
+        61.11,
+        61.08
+      ]
+    }
+  ],
+  "portableCold": {
+    "ms": 136.89,
+    "modules": 1001,
+    "hits": 0,
+    "blood": 1001,
+    "oxc": 0,
+    "flow": 0,
+    "worklets": 0,
+    "json": 0,
+    "relinked": 0,
+    "bytes": 172948
+  }
+}

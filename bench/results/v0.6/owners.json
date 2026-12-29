@@ -1,0 +1,48 @@
+{
+  "ios": [
+    {
+      "round": 1,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 16
+    },
+    {
+      "round": 2,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 16
+    },
+    {
+      "round": 3,
+      "stock": 1175,
+      "vena": 1175,
+      "ownersSha256": "be4263676bedbc43e0eed06e47972a81f43cda5570006be18606a1cd9abf25c0",
+      "repeatedTargetDifferences": 16
+    }
+  ],
+  "android": [
+    {
+      "round": 1,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 16
+    },
+    {
+      "round": 2,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 16
+    },
+    {
+      "round": 3,
+      "stock": 1178,
+      "vena": 1178,
+      "ownersSha256": "a762894233cbe84b3575dc96be9c16afbe59a991aae0093dc36decb88916b508",
+      "repeatedTargetDifferences": 16
+    }
+  ]
+}

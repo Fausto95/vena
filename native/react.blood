@@ -1,0 +1,495 @@
+namespace vena
+
+// Build cache regions on the module scanner's delimiter and scope information.
+// Each region has fixed slots. The cache hook is unconditional even when
+// control flow skips all the regions in this render.
+struct Region { start:u64, end:u64, reads:Vec<str>, callee:str="" }
+struct Render {
+    start:u64, end:u64
+    locals:Map<str,Lifetime>, regions:Vec<Region>
+    hook:bool=false, inferred:bool=false
+    props:str="", stable:Vec<str>
+}
+
+fn Words.hook_name(w:Words,i:u64) -> bool {
+    if w.k(i)!=1 { return false }
+    let a=w.ts[i]
+    let lo=a.lo
+    if a.hi-lo<=3 || w.src[lo..lo+3]!="use" { return false }
+    let c=w.src.byte(lo+3)
+    digit(c) || (c>='A' && c<='Z')
+}
+fn Words.jsx_call(w:Words,i:u64) -> bool {
+    if w.k(i)!=1 || w.k(i+1)!='(' { return false }
+    let a=w.ts[i]
+    let name=w.src[a.lo..a.hi]
+    name=="_jsx" || name=="_jsxs" || name=="createElement" || name.starts_with("_jsx$")
+}
+fn Words.opt_out(w:Words,i:u64) -> bool {
+    w.k(i)==3 && (w.is_at(i,"\"use no memo\"") || w.is_at(i,"'use no memo'") ||
+        w.is_at(i,"\"use no forget\"") || w.is_at(i,"'use no forget'") ||
+        w.is_at(i,"\"worklet\"") || w.is_at(i,"'worklet'"))
+}
+fn Words.closure_end(w:Words,i:u64) -> u64 {
+    if w.k(i)==5 { return w.extent(i+1) }
+    if w.k(i)=='{' && w.ts[i].function_body { return w.after(i) }
+    i
+}
+
+fn Render.analyze(mut r:Render,w:Words,params:u64) -> bool fails { Skip } {
+    let ids=Vec.new<u64>()
+    w.pattern(params,mut ids,0)?
+    r.track_props(w,params)
+    for id in ids { r.locals.insert(w.name(id),Lifetime { begin:r.start, end:r.end }) }
+    // Destructured parameter initializers must be reorderable.
+    if w.k(params)=='(' {
+        for p in params+1..w.ts[params].pair {
+            if w.k(p)=='=' && w.k(p+1)!='=' && w.k(w.ts[p].parent)=='{' {
+                let v=p+1
+                if w.k(v)==4 || (w.k(v)=='{' && w.k(v+1)!='}') || w.k(v+1)=='/' || w.k(v+1)=='=' { return false }
+            }
+        }
+    }
+    let i=r.start
+    let deferred=0u64
+    let nested=0u64
+    let eager=false
+    let reads_ref=false
+    let reassigned_closure=false
+    let suppress=w.src.contains("eslint-disable") && w.src.contains("react-hooks/")
+    while i<r.end {
+        if suppress && w.ts[i].lo>w.ts[i-1].hi {
+            let gap=w.src[w.ts[i-1].hi..w.ts[i].lo]
+            if gap.contains("eslint-disable") && (gap.contains("react-hooks/exhaustive-deps") || gap.contains("react-hooks/rules-of-hooks")) { return false }
+        }
+        if eager && i<deferred && i>=nested && (w.k(i)==5 ||
+            (w.k(i)=='{' && w.ts[i].function_body && w.k(i-1)==')')) { nested=w.closure_end(i) }
+        if i>=deferred {
+            deferred=w.closure_end(i)
+            if w.k(i)==5 {
+                let from=if w.k(i-1)==')' { w.ts[i-1].pair } else { i-1 }
+                let p=w.ts[i].parent
+                eager=p>0 && w.k(p)=='(' && (w.is_at(p-1,"useMemo") || (!w.hook_name(p-1) && w.k(p-1)==1 && !w.dot(p-2) && p>2 && w.k(p-2)==':'))
+                if from>3 && w.k(from-1)=='=' && w.k(from-2)==1 && !w.is_at(from-3,"const") && !w.is_at(from-3,"let") { reassigned_closure=true }
+            } else { eager=false }
+        }
+        if w.k(i)==1 {
+            if w.is_at(i,"current") && w.dot(i-1) {
+                if i>=deferred || (eager && i>=nested) { return false }
+                reads_ref=true
+            }
+            if w.is_at(i,"ref") && w.k(i+1)==':' && w.k(i+2)==1 && w.k(i+3)=='(' && w.k(i+4)=='[' && w.k(i+5)==1 && w.k(i+6)==',' { return false }
+            if w.jsx_call(i) || (w.hook_name(i) && w.k(i+1)=='(') { r.inferred=true }
+            if w.hook_name(i) && w.k(i+1)!='(' && !w.property(i) && w.k(i-1)!='=' &&
+                (w.k(i+1)==',' || w.k(i+1)==')') && w.k(i-1)=='(' && w.k(i-2)==1 && !w.is_at(i-2,"if") { return false }
+            if w.hook_name(i) && w.dot(i-1) && i>3 && w.dot(i-3) { return false }
+            if !w.dot(i-1) {
+                if w.is_at(i,"try") && w.k(i+1)=='{' &&
+                   (!w.is_at(w.after(i+1),"catch") || w.conditional_try(i+1)) { return false }
+                if w.is_at(i,"finally") && w.k(i+1)=='{' { return false }
+                if w.k(i+1)=='=' && w.k(i+2)!='=' && w.k(i-1)!='.' {
+                    for id in ids { if id<r.start && w.is_at(i,w.name(id)) && (i<deferred || w.k(params)!='(' || w.k(params+1)==1) { return false } }
+                }
+                if i<deferred { i+=1; continue }
+                if w.is_at(i,"const") || w.is_at(i,"let") || w.is_at(i,"var") {
+                    r.track_dispatch(w,i)
+                    let before=ids.len()
+                    w.variables(i+1,mut ids)?
+                    let scope=w.enclosing(i,true)
+                    // Never insert a cache read inside the binding's own
+                    // initializer, or after leaving its lexical block.
+                    let ready=w.until(i+1,scope.end)
+                    while w.k(ready)==',' { ready=w.until(ready+1,scope.end) }
+                    for j in before..ids.len() {
+                        r.locals.insert(w.name(ids[j]),Lifetime { begin:ready,end:scope.end })
+                    }
+                }
+                if w.is_at(i,"function") && w.k(i+1)==1 {
+                    r.locals.insert(w.name(i+1),w.enclosing(i,true))
+                }
+            }
+        }
+        i+=1
+    }
+    if !r.inferred || (reads_ref && reassigned_closure) { return false }
+    if r.binding("Object").end!=0 { return false }
+    for id in ids {
+        // Capturing one's own not-yet-initialized const from a hook argument
+        // would read the temporal dead zone in the cache comparison.
+        if id>r.start && w.k(id+1)=='=' && w.hook_name(id+2) && w.k(id+3)=='(' && w.k(id+4)=='(' && w.k(w.after(id+4))==5 {
+            let name=w.name(id)
+            for j in id+4..w.ts[id+3].pair {
+                if !w.property(j) && w.is_at(j,name) {
+                    if w.is_at(j-1,"let") || w.is_at(j-1,"const") || w.is_at(j-1,"var") { break }
+                    return false
+                }
+            }
+        }
+    }
+    true
+}
+
+fn Render.binding(r:Render,name:str) -> Lifetime {
+    r.locals.get(name) ?? Lifetime {begin:0,end:0}
+}
+
+// Recognize a module-local arrow that only constructs an array key.
+fn Words.array_factory(w:Words,call:u64) -> bool {
+    if w.k(call)!=1 || w.dot(call-1) { return false }
+    let i=1u64
+    let n=w.name(call)
+    while i<call {
+        if w.is_at(i,"const") && w.is_at(i+1,n) && w.k(i+2)=='=' {
+            let arrow=w.after(i+3)
+            if w.k(arrow)!=5 || w.k(arrow+1)!='[' { return false }
+            for t in arrow+2..w.ts[arrow+1].pair {
+                if w.k(t)=='(' || w.k(t)==8 || w.k(t)=='=' || w.k(t)==6 { return false }
+            }
+            return true
+        }
+        i=w.after(i)
+    }
+    false
+}
+
+fn Words.import_call(w:Words,i:u64) -> bool {
+    return w.k(i)==1 && w.k(i+1)=='(' && w.ts[i].change!=0 && !w.hook_name(i) && !w.dot(i-1) && !w.jsx_call(i)
+}
+
+fn Render.candidate(mut r:Render,w:Words,start:u64,end:u64,callback:bool,nested:bool) -> bool {
+    if end<=start || end>r.end { return false }
+    let reads=Vec.new<str>()
+    let deferred=if callback { end } else { 0u64 }
+    let i=start
+    while i<end {
+        let k=w.k(i)
+        if i>=deferred {
+            if k==5 || (k=='{' && w.ts[i].function_body) { deferred=w.closure_end(i) }
+            if k==8 || (k=='=' && w.k(i-1)!='=' && w.k(i-1)!='!' && w.k(i+1)!='=') { return false }
+            if k==1 && (w.is_at(i,"await") || w.is_at(i,"new") || w.is_at(i,"delete") ||
+                (w.dot(i-1) && w.is_at(i,"current"))) { return false }
+            if k=='(' && i>start && (w.k(i-1)==1 || w.k(i-1)==')' || w.k(i-1)==']' || w.k(i-1)==7) &&
+                !w.jsx_call(i-1) && !(i==start+1 || (i==start+3 && w.is_at(start,"Math"))) && !(i==start+3 && w.is_at(i-1,"map") && r.projection(w,start)==end) && !w.array_factory(i-1) && !w.is_at(i-1,"require") && !w.is_at(i-1,"Boolean") &&
+                !(w.jsx_call(start) && w.import_call(i-1)) && !w.is_at(i-1,"async") && !w.ts[w.after(i)].function_body { return false }
+        }
+        if k==1 && !w.property(i) {
+            if w.is_at(i,"this") || w.is_at(i,"arguments") { return false }
+            let a=w.ts[i]
+            let name=w.src[a.lo..a.hi]
+            let span=r.binding(name)
+            if span.end!=0 {
+                if start<span.begin || start>=span.end { return false }
+                if !r.stable.contains(name) {
+                    let field=r.input(w,i,name.clone())
+                    if !reads.contains(field) { reads.push(field) }
+                }
+            }
+        }
+        i+=1
+    }
+    if w.import_call(start) && reads.is_empty() { return false }
+    // A constant callback within a reactive aggregate can survive
+    // invalidation of the other fields. Standalone callbacks can be hoisted.
+    if callback && !nested && reads.is_empty() && !(start>1 && w.is_at(start-2,"useMemo")) { return false }
+    r.regions.push(Region { start,end,reads })
+    true
+}
+
+
+// Preserve independent identities inside a cached element. A change to a
+// sibling prop must not re-create a child, callback or style which depends
+// on a smaller set of render inputs. Never place cache writes in a closure.
+fn Render.region(mut r:Render,w:Words,start:u64,end:u64,callback:bool) -> bool {
+    if !r.candidate(w,start,end,callback,false) { return false }
+    if callback { return true }
+    let element=w.jsx_call(start)
+    if !element && w.k(start)!='{' && w.k(start)!='[' { return true }
+    let count=r.regions[r.regions.len()-1].reads.len()
+    if count>0 { r.children(w,if element { start+2 } else { start+1 },end-1,count,0) }
+    true
+}
+
+fn Render.children(mut r:Render,w:Words,start:u64,end:u64,inputs:u64,depth:u64) {
+    if depth>32 { return }
+    let i=start
+    while i<end {
+        let k=w.k(i)
+        let prop=w.k(i-1)==':' && w.k(w.ts[i].parent)=='{' && w.k(i-2)==1 &&
+            (w.k(i-3)=='{' || w.k(i-3)==',')
+        let args=if w.is_at(i,"async") { i+1 } else { i }
+        let arrow=prop && (w.k(args)=='(' || w.k(args)==1) && w.k(w.after(args))==5
+        let element=(w.jsx_call(i) && !w.dot(i-1)) || w.import_call(i)
+        let item=w.k(w.ts[i].parent)=='[' && (w.k(i-1)=='[' || w.k(i-1)==',')
+        let literal=(prop || item) && (k=='[' || k=='{') && !w.ts[i].function_body
+        if arrow || element || literal {
+            let stop=if arrow { w.extent(w.after(args)+1) } else if element { w.after(i+1) } else { w.after(i) }
+            if stop>end || stop<=i { return }
+            let limit=inputs
+            if r.candidate(w,i,stop,arrow,true) {
+                let child=r.regions[r.regions.len()-1].reads.len()
+                if child>=inputs {
+                    let _=try r.regions.pop()
+                } else { limit=child }
+            }
+            if !arrow && limit>0 { r.children(w,i+1,stop-1,limit,depth+1) }
+            i=stop
+            continue
+        }
+        let stop=w.closure_end(i)
+        if stop>i { i=stop } else { i+=1 }
+    }
+}
+
+
+// Restrict local aggregate reuse to values that flow directly to a
+// return or JSX property. Reject aliases, escapes, mutations and methods.
+fn Render.immutable_prop(r:Render,w:Words,i:u64) -> bool {
+    if i<4 || !w.is_at(i-3,"const") || w.k(i-2)!=1 || w.k(i-1)!='=' || w.k(w.after(i))!=';' { return false }
+    r.escapes_to_render(w,w.name(i-2),w.after(i)+1)
+}
+
+fn Render.escapes_to_render(r:Render,w:Words,name:str,from:u64) -> bool {
+    let used=false
+    for j in from..r.end {
+        if !w.is_at(j,name) || w.property(j) { continue }
+        if w.is_at(j-1,"return") && w.k(j+1)==';' { used=true; continue }
+        let p=w.ts[j].parent
+        if p<2 || w.k(p)!='{' || w.k(w.ts[p].parent)!='(' || !w.jsx_call(w.ts[p].parent-1) { return false }
+        if !w.shorthand(j) && w.k(j-1)!=':' { return false }
+        if w.k(j+1)!=',' && w.k(j+1)!='}' { return false }
+        used=true
+    }
+    used
+}
+
+fn Render.plan_regions(mut r:Render,w:Words) {
+    let i=r.start
+    while i<r.end {
+        let prev=w.k(i-1)
+        let k=w.k(i)
+        // Skip the entire binding or assignment pattern, including object
+        // fields nested inside it. A cache expression cannot be an lvalue.
+        if (k=='[' || k=='{') && !w.ts[i].function_body {
+            let after=w.after(i)
+            if (w.k(after)=='=' && w.k(after+1)!='=') || w.is_at(after,"of") || w.is_at(after,"in") {
+                i=after
+                continue
+            }
+        }
+        let value=w.is_at(i-1,"return") || prev==5
+        let property=prev==':' && i>2 && w.k(w.ts[i].parent)=='{' && w.k(i-2)==1 &&
+            !w.is_at(i-2,"default") && (w.k(i-3)=='{' || w.k(i-3)==',') && (k!='{' || w.k(i+1)==1 && w.k(i+2)==':')
+        let call=prev=='(' && (w.k(i-2)==1 || w.k(i-2)==')')
+        let argument=call || (prev==',' && w.k(w.ts[i].parent)=='(')
+        let args=if w.is_at(i,"async") { i+1 } else { i }
+        let next=w.after(args)
+        let arrow=(w.k(args)=='(' || w.k(args)==1) && w.k(next)==5
+        if k=='(' && (w.ts[w.after(i)].function_body || w.k(w.after(i))==5) && !arrow { i=w.after(i); continue }
+        if prev=='=' && i>3 && w.is_at(i-3,"const") && w.k(i-2)==1 && w.import_call(i) &&
+           w.k(w.after(i+1))==';' && r.region(w,i,w.after(i+1),false) {
+            i=w.after(i+1)
+            continue
+        }
+        if k==1 && w.k(i+1)=='.' && w.is_at(i+2,"map") {
+            let stop=r.projection(w,i)
+            if stop>i && r.region(w,i,stop,false) { i=stop; continue }
+        }
+        if w.jsx_call(i) && !w.dot(i-1) && r.region(w,i,w.after(i+1),false) {
+            i=w.after(i+1)
+            continue
+        }
+        if arrow {
+            let stop=w.extent(next+1)
+            if value || argument || property || prev=='=' { let _=r.region(w,i,stop,true) }
+            i=stop
+            continue
+        }
+        if (k=='{' || k=='[') && !w.ts[i].function_body && (value || argument || property || r.immutable_prop(w,i)) {
+            // Keep the manual hook's dependency comparisons intact.
+            let p=w.ts[i].parent
+            let manual=k=='[' && p>0 && prev==',' && (w.is_at(p-1,"useCallback") || w.is_at(p-1,"useMemo"))
+            let factory=call && w.is_at(i-2,"default") && i>4 && w.dot(i-3)
+            if !manual && !factory && r.region(w,i,w.after(i),false) { i=w.after(i); continue }
+        }
+        let stop=w.closure_end(i)
+        if stop>i { i=stop } else { i+=1 }
+    }
+    if r.regions.is_empty() { r.derived(w) }
+}
+
+// A render can consist solely of a derived value. Restrict this fallback
+// to direct, non-hook calls with reactive arguments, never a method on
+// an arbitrary receiver or a call through a local (e.g. a state setter).
+fn Render.derived(mut r:Render,w:Words) {
+    let i=r.start
+    while i<r.end {
+        let stop=w.closure_end(i)
+        if stop>i { i=stop; continue }
+        if w.k(i)==1 && !w.dot(i-1) {
+            let math=w.is_at(i,"Math") && w.k(i+1)=='.' &&
+                (w.is_at(i+2,"floor") || w.is_at(i+2,"round") || w.is_at(i+2,"ceil"))
+            let call=if math { i+3 } else { i+1 }
+            let terminal=w.is_at(i-1,"return") || w.k(i-1)==5 || w.k(i-1)=='?' || w.k(i-1)==':'
+            if (math || terminal) && w.k(call)=='(' && w.ts[call].pair>call+1 &&
+                !w.hook_name(i) && !w.is_at(i,"require") && !w.is_at(i,"import") &&
+                !w.is_at(i,"return") && !w.is_at(i,"throw") &&
+                !w.is_at(i,"if") && !w.is_at(i,"for") && !w.is_at(i,"while") && !w.is_at(i,"switch") &&
+                r.binding(w.name(i)).end==0 {
+                let read=false
+                let simple=true
+                for j in call+1..w.ts[call].pair {
+                    if w.k(j)=='(' || w.k(j)==5 || w.k(j)=='{' { simple=false; break }
+                    if w.k(j)==1 && !w.property(j) && r.binding(w.name(j)).end>0 { read=true }
+                }
+                if simple && read && r.region(w,i,w.after(call),false) { return }
+            }
+        }
+        i+=1
+    }
+}
+
+// Insertions share the printer with imports and exports. They do not consume
+// any of the tokens inside the expression, including live imported reads.
+fn Module.inject(mut m:Module,mut w:Words,at:u64,text:str) fails { Skip } {
+    if at==0 || at>w.end { fail .Unsupported }
+    let n=w.ts[at].before
+    if n==0 {
+        m.edit(at,at,text)
+        w.ts[at].before=m.changes.len()
+    } else {
+        let copy=m.changes[n-1].text.clone()
+        copy.push(text)
+        m.changes[n-1].text=copy
+    }
+}
+fn region_edges(site:Region,cache:str,base:u64) -> Item {
+    let slot=base+site.reads.len()
+    let result="$cache[$slot]"
+    // React fills each cache with its uninitialized symbol. Check the
+    // result cell as well as inputs, since even an input can be that symbol.
+    let guard="typeof $result==='symbol'&&$result===globalThis.Symbol.for('react.memo_cache_sentinel')"
+    let save=""
+    for q in 0..site.reads.len() {
+        let input=base+q
+        let read=site.reads[q].clone()
+        guard.push("||!Object.is($cache[$input],$read)")
+        save.push(",$cache[$input]=$read")
+    }
+    // Evaluate first. If rendering suspends or throws, no dependencies
+    // are published and the previous memoized value stays valid.
+    Item { key:"($guard?($result=(", value:")$save,$result):$result)" }
+}
+// A custom hook can return a selector that is applied immediately. Run
+// the hook every time, then key the derived value by selector AND argument.
+fn Module.select_result(mut m:Module,mut w:Words,mut r:Render) {
+    let i=r.start
+    if !r.hook || !w.is_at(i,"return") || !w.hook_name(i+1) || w.k(i+2)!='(' || w.k(i+3)!=')' ||
+       w.k(i+4)!='(' || w.k(i+5)!=1 || w.k(i+6)!=')' || i+8!=r.end || w.k(i+7)!=';' { return }
+    let arg=w.name(i+5)
+    if r.binding(arg).end==0 { return }
+    let callee=m.next_id()
+    m.edit(i,i+1,"const $callee=")
+    w.ts[i].change=m.changes.len()
+    let reads=Vec.new<str>()
+    reads.push(callee.clone())
+    reads.push(arg)
+    r.regions.push(Region { start:i+4,end:i+7,reads,callee })
+}
+
+fn Module.emit_render(mut m:Module,mut w:Words,r:Render,block:bool) fails { Skip } {
+    let cache=m.next_id()
+    let runtime=m.ref("react/compiler-runtime",true,false)
+    m.rank(m.last_slot,2*w.end+2*r.start)
+    let loader=m.alias.clone()
+    if loader=="" { loader.push("require") }
+    let slots=0u64
+    for j in 0..r.regions.len() { slots+=r.regions[j].reads.len()+1 }
+    let head=""
+    if !block { head.push("{") }
+    head.push("const $cache=(0,$loader($runtime).c)($slots);")
+    if !block { head.push("return ") }
+    m.inject(mut w,r.start,head)?
+    let slot=0u64
+    for j in 0..r.regions.len() {
+        let edges=region_edges(r.regions[j],cache,slot)
+        let callee=r.regions[j].callee
+        if callee!="" {
+            let open=";return "
+            open.push(edges.key)
+            open.push(callee)
+            m.inject(mut w,r.regions[j].start,open)?
+        } else { m.inject(mut w,r.regions[j].start,edges.key)? }
+        m.inject(mut w,r.regions[j].end,edges.value)?
+        slot+=r.regions[j].reads.len()+1
+    }
+    if !block { m.inject(mut w,r.end,";}")? }
+}
+
+fn Module.compile_react(mut m:Module,mut w:Words) fails { Skip } {
+    let i=1u64
+    while w.k(i)==3 && w.k(i+1)==';' {
+        if w.opt_out(i) { return }
+        i+=2
+    }
+    while i<w.end {
+        let arrow=w.k(i)==5
+        if !arrow && !w.is_at(i,"function") { i+=1; continue }
+        let params=if arrow { if w.k(i-1)==')' { w.ts[i-1].pair } else { i-1 } }
+                   else if w.k(i+1)==1 { i+2 } else { i+1 }
+        if params==0 || (!arrow && w.k(params)!='(') { i+=1; continue }
+        let body=if arrow { i+1 } else { w.after(params) }
+        let block=w.k(body)=='{'
+        if !block && !arrow { i+=1; continue }
+        let first=if arrow { params } else { i }
+        let wrapper=first>2 && w.k(first-1)=='(' && (w.is_at(first-2,"memo") || w.is_at(first-2,"forwardRef"))
+        let name=if !arrow && params==i+2 { i+1 } else if first>2 && w.k(first-1)=='=' { first-2 } else { 0u64 }
+        let hook=w.hook_name(name)
+        let c=byte(w.src,w.ts[name].lo)
+        let component=wrapper || (name!=0 && c>='A' && c<='Z')
+        let end=w.extent(body)
+        let start=if block { body+1 } else { body }
+        // Keep the directive prologue in front of the cache hook. A negative
+        // directive always wins, even after "use strict" or "use memo".
+        let enabled=false
+        let disabled=false
+        if block {
+            while start+1<end && w.k(start)==3 && w.k(start+1)==';' {
+                if w.opt_out(start) { disabled=true }
+                if w.is_at(start,"\"use memo\"") || w.is_at(start,"'use memo'") { enabled=true }
+                start+=2
+            }
+        }
+        let forced=enabled || (m.compile_all && w.ts[first].parent==0 && (name!=0 || w.is_at(first-1,"default")))
+        let eligible=forced || (!m.annotations_only && (hook || component))
+        if eligible && (w.ts[first].parent==0 || (wrapper && (w.ts[first-1].parent==0 || w.ts[w.ts[first-1].parent].function_body)) ||
+             (component && !hook && !arrow && w.ts[w.ts[first].parent].function_body)) &&
+            !w.is_at(first-1,"async") && !disabled && !w.opt_out(start) && start<end {
+            let r=Render { start,end:if block { end-1 } else { end },hook,inferred:forced,
+                locals:Map.new<str,Lifetime>(),regions:Vec.new<Region>(),stable:Vec.new<str>() }
+            if r.analyze(w,params)? {
+                if !component { r.props="" }
+                r.plan_regions(w)
+                if block && r.regions.is_empty() { m.select_result(mut w,mut r) }
+                if !r.regions.is_empty() { m.emit_render(mut w,r,block)? }
+            }
+        }
+        if !eligible && !hook && !component && w.ts[first].parent==0 && block { i=body+1 } else { i=end }
+    }
+}
+
+test "memo edges bracket live import edits and keep the hook outside the cache" {
+    let packet=std.bytes.of_str("\u{3}x.js\u{0}\u{0}import {jsx as _jsx} from 'react/jsx-runtime';export const Label=({v})=>_jsx('span',{children:v});")
+    let buf=rewrite_module(packet,false,false,true)?
+    let text=std.text.from_utf8_lossy(buf.view_of())
+    assert text.contains("react/compiler-runtime")
+    assert text.contains(".c)(2);return ")
+    assert text.contains("Object.is(")
+    assert text.contains("require(_vDeps[0])[\"jsx\"]")
+}
+
+test "conditional try regions and opt-out directives leave functions untouched" {
+    let packet=std.bytes.of_str("\u{3}x.js\u{0}\u{0}function Header(){'use no memo';return _jsx('a',{})}function Title(){try{return _jsx('a',{title:x?.title})}catch{return null}}")
+    let buf=rewrite_module(packet,false,false,true)?
+    let text=std.text.from_utf8_lossy(buf.view_of())
+    assert !text.contains("react/compiler-runtime")
+}

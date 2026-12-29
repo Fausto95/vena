@@ -1,0 +1,162 @@
+namespace vena
+
+// This scanner consumes printed JavaScript. Tokens retain byte offsets and a
+// matching delimiter index, never an expression tree. Index zero is the root.
+// Single-character punctuation uses its ASCII value. Other tags are below 32.
+@derive(Copy)
+struct Word {
+    lo: u64, hi: u64, tag: u8
+    parent: u64, pair: u64 = 0
+    function_body: bool = false
+    class_body: bool = false
+    attempted: bool = false, change: u64 = 0, before: u64 = 0
+}
+struct Words { src: view str, ts: Vec<Word>, end: u64 = 0 }
+fn Words.k(w: Words, i: u64) -> u8 {
+    if i < w.ts.len() { w.ts[i].tag } else { 0 }
+}
+fn Words.is_at(w: Words, i: u64, text: str) -> bool {
+    if i >= w.ts.len() { return false }
+    let a = w.ts[i]
+    a.hi - a.lo == text.len() && w.src[a.lo..a.hi] == text
+}
+fn Words.name(w: Words, i: u64) -> str {
+    if i >= w.ts.len() { return "" }
+    let a = w.ts[i]
+    w.src[a.lo..a.hi].clone()
+}
+fn Words.after(w: Words, i: u64) -> u64 {
+    if i < w.ts.len() && w.ts[i].pair > i { w.ts[i].pair + 1 } else { i + 1 }
+}
+fn Words.dot(w: Words, i: u64) -> bool { w.k(i) == '.' || w.k(i) == 7 || w.k(i) == '#' }
+fn Words.rx(w: Words) -> bool {
+    let i = w.ts.len() - 1
+    let k = w.k(i)
+    if k == 1 {
+        return w.is_at(i,"return") || w.is_at(i,"case") || w.is_at(i,"throw") || w.is_at(i,"typeof") || w.is_at(i,"void") || w.is_at(i,"yield") || w.is_at(i,"await") || w.is_at(i,"delete") || w.is_at(i,"in") || w.is_at(i,"instanceof")
+    }
+    if k == ')' {
+        let j = w.ts[i].pair
+        return j > 1 && (w.is_at(j-1,"if") || w.is_at(j-1,"while") || w.is_at(j-1,"for"))
+    }
+    k != 2 && k != 3 && k != ']' && k != '}' && k != 8 && k != '.'
+}
+fn scan_js(s: str) -> Words fails { Skip } { scan_source(s,false)? }
+fn scan_source(s: str, typed: bool) -> Words fails { Skip } { tokenize(s,typed,false)? }
+fn tokenize(s:str, typed:bool, jsx:bool) -> Words fails { Skip } {
+    let elements=Vec.new<u64>()
+    let tags=Vec.new<u64>()
+    let w = Words { src: s, ts: Vec.with_capacity<Word>(s.len()/4+2) }
+    w.ts.push(Word { lo: 0, hi: 0, tag: 0, parent: 0 })
+    let i = 0u64
+    let p = 0u64
+    let tail = false
+    while i < s.len() || tail {
+        let start = i
+        let c = byte(s,i)
+        let d = byte(s,i+1)
+        let k = c
+        let n = w.ts.len()
+        let text=jsx && !elements.is_empty() && elements[elements.len()-1]==p && (tags.is_empty() || tags[tags.len()-1]!=p)
+        if text && c!='<' && c!='{' {
+            while i<s.len() && s.byte(i)!='<' && s.byte(i)!='{' { i+=1 }
+            k=10
+        } else if jsx && c=='<' && (text || ((first(d) || d=='>') && w.rx() && w.k(n-1)!='<' && w.k(n-1)!='>')) {
+            if d=='/' { let _=elements.pop() ?? 0 }
+            tags.push(p)
+            i+=1
+        } else if jsx && c=='>' && !tags.is_empty() && tags[tags.len()-1]==p {
+            let _=tags.pop() ?? 0
+            let j=n-1
+            while j>0 && w.k(j)!='<' {
+                if w.k(j)=='}' { j=w.ts[j].pair }
+                j-=1
+            }
+            if w.k(j+1)!='/' && w.k(n-1)!='/' { elements.push(p) }
+            i+=1
+        } else if tail || c == 96 {
+            if !tail { i += 1 }
+            tail = false
+            k = 0
+            while i < s.len() {
+                let t = s.byte(i)
+                i += 1
+                if t == 92 { i += 1 }
+                else if t == 96 { k = 3; break }
+                else if t == 36 && byte(s,i) == '{' { i += 1; k = 4; break }
+            }
+            if k == 0 { fail .Unsupported }
+        } else if c <= 32 { i += 1; continue }
+        else if (c == '/' && d == '/') || (c == '#' && d == '!' && i == 0) {
+            i += 2
+            while i < s.len() && s.byte(i) != '\n' && s.byte(i) != '\r' { i += 1 }
+            continue
+        } else if c == '/' && d == '*' {
+            i += 2
+            while i < s.len() && !(s.byte(i) == '*' && byte(s,i+1) == '/') { i += 1 }
+            if i == s.len() { fail .Unsupported }
+            i += 2
+            continue
+        } else if first(c) || c >= 128 {
+            k = 1
+            i += 1
+            while i < s.len() && (first(s.byte(i)) || digit(s.byte(i)) || s.byte(i) >= 128) { i += 1 }
+        } else if digit(c) {
+            k = 2
+            i += 1
+            while i < s.len() && (digit(s.byte(i)) || first(s.byte(i)) || s.byte(i) == '.') { i += 1 }
+        } else if c == 39 || c == 34 || (c == '/' && (!typed || w.k(n-1) != '<') && w.rx()) {
+            let cls = false
+            i += 1
+            k = 0
+            while i < s.len() {
+                let t = s.byte(i)
+                i += 1
+                if t == 92 { i += 1 }
+                else if t == c && !cls { k = 3; break }
+                else if c == '/' && t == '[' { cls = true }
+                else if c == '/' && t == ']' { cls = false }
+                else if t == '\n' || t == '\r' { fail .Unsupported }
+            }
+            if k == 0 { fail .Unsupported }
+            if c == '/' { k = 2; while first(byte(s,i)) { i += 1 } }
+        } else if c == '=' && d == '>' { k = 5; i += 2 }
+        else if c == '.' && d == '.' && byte(s,i+2) == '.' { k = 6; i += 3 }
+        else if c == '?' && d == '.' { k = 7; i += 2 }
+        else if (c == '+' || c == '-') && d == c { k = 8; i += 2 }
+        else if c == '?' && d == '?' { k = 9; i += 2 }
+        else { i += 1 }
+        let a = Word { lo: start, hi: i, tag: k, parent: p, attempted: w.ts[p].attempted }
+        if k == '(' || k == '[' || k == '{' || k == 4 {
+            if k == '{' {
+                a.attempted = a.attempted || w.is_at(n-1,"try") || w.is_at(n-1,"catch") || w.is_at(n-1,"finally")
+                a.function_body = w.k(n-1) == 5
+                if w.k(n-1) == ')' {
+                    let before = w.ts[n-1].pair - 1
+                    if w.is_at(before,"catch") { a.attempted = true }
+                    a.function_body = !w.is_at(before,"if") && !w.is_at(before,"while") && !w.is_at(before,"for") && !w.is_at(before,"switch") && !w.is_at(before,"catch") && !w.is_at(before,"with")
+                }
+            }
+            p = n
+        } else if k == ')' || k == ']' || k == '}' {
+            let open = w.k(p)
+            if p == 0 || (k == ')' && open != '(') || (k == ']' && open != '[') || (k == '}' && open != '{' && open != 4) { fail .Unsupported }
+            tail = open == 4
+            w.ts[p].pair = n
+            a.pair = p
+            p = w.ts[p].parent
+            a.parent = p
+        }
+        w.ts.push(a)
+    }
+    if p != 0 || !elements.is_empty() || !tags.is_empty() { fail .Unsupported }
+    w.end = w.ts.len()
+    w.ts[0].pair = w.end
+    for _i in 0..5 { w.ts.push(Word { lo: s.len(), hi: s.len(), tag: 0, parent: 0 }) }
+    w
+}
+
+test "opaque literals, nested templates and comments preserve the delimiter stack" {
+    let w = scan_js("let v = /[})]/; /* { */ const t = `x$${fn(`y$${z}`)}`;")?
+    assert w.k(4) == 2
+}

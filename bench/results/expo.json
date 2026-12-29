@@ -1,0 +1,958 @@
+{
+  "app": "f48f479098a5b3d0c9d038343a30c838c7feedcd",
+  "name": "bsky.app",
+  "host": "Apple M3 Pro",
+  "arch": "arm64",
+  "node": "v24.22.1",
+  "metro": "0.88.2",
+  "babel": "7.29.7",
+  "expo": "59.0.7",
+  "reactNative": "0.89.1",
+  "hermes": "260318099.0.9",
+  "platform": "darwin",
+  "workers": 8,
+  "rounds": 3,
+  "minify": false,
+  "dev": false,
+  "profile": "hermes-stable",
+  "samples": [
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 1,
+      "ms": 32528.27,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "ms": 3282.43,
+      "modules": 7803,
+      "edges": 30911,
+      "bytes": 48225808,
+      "sha256": "e9ae7e6dc570a111e778fc68303e47d7279c68785f90006b5eae1729d147f7c8",
+      "map": "cfea80c34ddae61ce69f594b0bebebbd6c01c6869b6c8a2a634930c18e2e7ab6",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2173.758404000004,
+          "worklets": 1056.851795000003,
+          "reactCompiler": 2695.4660449999815,
+          "syntax": 2285.1697730000183,
+          "modules": 3806.342022999994,
+          "maps": 1913.835885999998
+        },
+        "resolveMs": 937.7916350000115,
+        "readWorkerMs": 658.5815099999919,
+        "transformWorkerMs": 14505.38002799998,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 10972.198811999982
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1156.7940930000002
+          },
+          "flow": {
+            "count": 479,
+            "workerMs": 2214.1033730000004
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 154.92933400000118
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.354415999999446
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 2797.062291,
+        "worklets": 1015,
+        "serializeMs": 252.5599159999997,
+        "writeAndHashMs": 111.73029199999974
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "ms": 2770.76,
+      "modules": 7801,
+      "edges": 30929,
+      "bytes": 48242319,
+      "sha256": "c0c4acf50c6964e4f4c9feef51bdde2893c665082ab03af63b7d99681149a699",
+      "map": "b1e1563dc9bf65539e54c562bbb1cadf03b07c21e3c52028f54452a203bb9c3d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2048.3433000000073,
+          "worklets": 597.2032299999939,
+          "reactCompiler": 2256.8069830000036,
+          "syntax": 1131.3052129999962,
+          "modules": 3648.1459920000193,
+          "maps": 1824.5366669999967
+        },
+        "resolveMs": 868.694789000007,
+        "readWorkerMs": 678.173844000013,
+        "transformWorkerMs": 12067.66241,
+        "byBackend": {
+          "oxc": {
+            "count": 6689,
+            "workerMs": 8947.969283999962
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1068.6034170000012
+          },
+          "flow": {
+            "count": 482,
+            "workerMs": 1875.6859179999997
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 167.6794579999999
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.7243330000003425
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 2265.748333,
+        "worklets": 1022,
+        "serializeMs": 267.26362500000005,
+        "writeAndHashMs": 120.0742909999999
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 1,
+      "ms": 31480.25,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "ms": 2786.03,
+      "modules": 7803,
+      "edges": 30911,
+      "bytes": 48225808,
+      "sha256": "e9ae7e6dc570a111e778fc68303e47d7279c68785f90006b5eae1729d147f7c8",
+      "map": "cfea80c34ddae61ce69f594b0bebebbd6c01c6869b6c8a2a634930c18e2e7ab6",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2150.805609999997,
+          "worklets": 608.3951920000015,
+          "reactCompiler": 2317.385774000003,
+          "syntax": 1142.0364339999858,
+          "modules": 3706.9197730000233,
+          "maps": 1819.3428940000017
+        },
+        "resolveMs": 858.3035019999961,
+        "readWorkerMs": 701.4938739999882,
+        "transformWorkerMs": 12273.145498999946,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 9052.13022900004
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1119.8354500000005
+          },
+          "flow": {
+            "count": 479,
+            "workerMs": 1938.8528230000022
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 155.93178899999964
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 6.395207999999684
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 2287.618666,
+        "worklets": 1015,
+        "serializeMs": 256.7880829999999,
+        "writeAndHashMs": 125.06637499999988
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31618.92,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31988.47,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "ms": 3007.05,
+      "modules": 7801,
+      "edges": 30929,
+      "bytes": 48242319,
+      "sha256": "c0c4acf50c6964e4f4c9feef51bdde2893c665082ab03af63b7d99681149a699",
+      "map": "b1e1563dc9bf65539e54c562bbb1cadf03b07c21e3c52028f54452a203bb9c3d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2175.6034720000034,
+          "worklets": 662.7440350000094,
+          "reactCompiler": 2395.9310709999922,
+          "syntax": 1203.3327779999977,
+          "modules": 3834.156575999997,
+          "maps": 1833.352890999987
+        },
+        "resolveMs": 920.476051000003,
+        "readWorkerMs": 772.484092999973,
+        "transformWorkerMs": 12664.048636000036,
+        "byBackend": {
+          "oxc": {
+            "count": 6689,
+            "workerMs": 9340.156641000045
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1168.6612429999998
+          },
+          "flow": {
+            "count": 482,
+            "workerMs": 1990.9999209999985
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 157.01608000000022
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.214750999999865
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 2489.73375,
+        "worklets": 1022,
+        "serializeMs": 273.38912500000015,
+        "writeAndHashMs": 126.83187499999985
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 3,
+      "ms": 31470.78,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026225,
+      "sha256": "bfefbf87dbb4ef56947546a0d26cd9c00d68d79b07ab2df49b0bf4d58e040d24",
+      "map": "bb0efcbc4c9a69545436347af411d577ae0b5cb30ce4d8559a02dc9b0f414172"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "ms": 3029.67,
+      "modules": 7803,
+      "edges": 30911,
+      "bytes": 48225808,
+      "sha256": "e9ae7e6dc570a111e778fc68303e47d7279c68785f90006b5eae1729d147f7c8",
+      "map": "cfea80c34ddae61ce69f594b0bebebbd6c01c6869b6c8a2a634930c18e2e7ab6",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2483.3535529999876,
+          "worklets": 599.269121999999,
+          "reactCompiler": 2349.3880789999957,
+          "syntax": 1214.6338510000066,
+          "modules": 3929.8011439999927,
+          "maps": 1760.604438000011
+        },
+        "resolveMs": 930.7277830000212,
+        "readWorkerMs": 748.5026730000011,
+        "transformWorkerMs": 12888.956725,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 9136.291391999988
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1145.6375459999954
+          },
+          "flow": {
+            "count": 479,
+            "workerMs": 2444.4903690000015
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 154.82500100000004
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.712416999999618
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 2519.6369590000004,
+        "worklets": 1015,
+        "serializeMs": 249.26420800000005,
+        "writeAndHashMs": 138.76383400000032
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "ms": 2748.56,
+      "modules": 7801,
+      "edges": 30929,
+      "bytes": 48242319,
+      "sha256": "c0c4acf50c6964e4f4c9feef51bdde2893c665082ab03af63b7d99681149a699",
+      "map": "b1e1563dc9bf65539e54c562bbb1cadf03b07c21e3c52028f54452a203bb9c3d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2143.305637000005,
+          "worklets": 607.1722360000075,
+          "reactCompiler": 2230.053413999983,
+          "syntax": 1157.395771000025,
+          "modules": 3654.6212429999805,
+          "maps": 1789.9129930000006
+        },
+        "resolveMs": 876.1936509999953,
+        "readWorkerMs": 664.1906110000075,
+        "transformWorkerMs": 12127.673955000018,
+        "byBackend": {
+          "oxc": {
+            "count": 6689,
+            "workerMs": 8820.153687000002
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 1098.3292920000013
+          },
+          "flow": {
+            "count": 482,
+            "workerMs": 2039.503386999996
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 158.70783699999976
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 10.979752000000758
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 2280.6629159999998,
+        "worklets": 1022,
+        "serializeMs": 248.3553340000003,
+        "writeAndHashMs": 117.40358400000014
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 3,
+      "ms": 32089.99,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    }
+  ],
+  "comparisons": [
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6776,
+      "commonSource": 6776,
+      "matchingEdges": 7464,
+      "matchingTargets": 29718,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1015,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/@expo/ui/build/State/index.fx.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6319,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6761,
+      "commonSource": 6761,
+      "matchingEdges": 7473,
+      "matchingTargets": 29713,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "node_modules/react-native/Libraries/Components/ActivityIndicator/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/activityindicator/specs/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/SafeAreaView/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/safeareaview/specs/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/TextInput/RCTMultilineTextInputNativeComponent.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js",
+        "node_modules/react-native-keyboard-controller/src/specs/KeyboardExtenderNativeComponent.ts"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1022,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/expo-modules-core/build/worklets/index.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6323,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6776,
+      "commonSource": 6776,
+      "matchingEdges": 7464,
+      "matchingTargets": 29718,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1015,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/@expo/ui/build/State/index.fx.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6319,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6761,
+      "commonSource": 6761,
+      "matchingEdges": 7473,
+      "matchingTargets": 29713,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "node_modules/react-native/Libraries/Components/ActivityIndicator/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/activityindicator/specs/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/SafeAreaView/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/safeareaview/specs/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/TextInput/RCTMultilineTextInputNativeComponent.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js",
+        "node_modules/react-native-keyboard-controller/src/specs/KeyboardExtenderNativeComponent.ts"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1022,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/expo-modules-core/build/worklets/index.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6323,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6776,
+      "commonSource": 6776,
+      "matchingEdges": 7464,
+      "matchingTargets": 29718,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1015,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/@expo/ui/build/State/index.fx.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6319,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6761,
+      "commonSource": 6761,
+      "matchingEdges": 7473,
+      "matchingTargets": 29713,
+      "onlyStock": [
+        "node_modules/react-native/Libraries/Utilities/HMRClient.js",
+        "node_modules/react-native/node_modules/pretty-format/build/index.js",
+        "node_modules/react-native/node_modules/ansi-styles/index.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/AsymmetricMatcher.js",
+        "node_modules/react-native/node_modules/pretty-format/build/collections.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMCollection.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/DOMElement.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/markup.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/lib/escapeHTML.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/Immutable.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactElement.js",
+        "node_modules/react-native/node_modules/react-is/index.js",
+        "node_modules/react-native/node_modules/react-is/cjs/react-is.production.min.js",
+        "node_modules/react-native/node_modules/pretty-format/build/plugins/ReactTestComponent.js",
+        "node_modules/metro-runtime/src/modules/HMRClient.js",
+        "node_modules/metro-runtime/src/modules/vendor/eventemitter3.js",
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "node_modules/react-native/Libraries/Components/ActivityIndicator/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/activityindicator/specs/ActivityIndicatorViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/SafeAreaView/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/src/private/components/safeareaview/specs/RCTSafeAreaViewNativeComponent.js",
+        "node_modules/react-native/Libraries/Components/TextInput/RCTMultilineTextInputNativeComponent.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js",
+        "node_modules/react-native-keyboard-controller/src/specs/KeyboardExtenderNativeComponent.ts"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1022,
+        "workletOwners": 255,
+        "workletDeltas": [
+          {
+            "file": "node_modules/expo-modules-core/build/worklets/index.js",
+            "stock": 0,
+            "vena": 3
+          },
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ]
+      },
+      "messages": {
+        "total": 6323,
+        "unrecognized": []
+      }
+    }
+  ],
+  "registry": {
+    "ios-metro": {
+      "factories": 7810,
+      "targets": 31122,
+      "startup": [
+        64,
+        1274,
+        0
+      ],
+      "tableHash": "e5af7d6366859a7b80cd94e458e19a7a8b3bdfd3093915459bf803881a9d5f10"
+    },
+    "ios-vena": {
+      "factories": 7803,
+      "targets": 30907,
+      "startup": [
+        146,
+        1254,
+        0
+      ],
+      "tableHash": "4d813ac40ed028747535f006c0a3094cf2b443028134868a6a34d8eb1f56f3f2"
+    },
+    "android-vena": {
+      "factories": 7801,
+      "targets": 30925,
+      "startup": [
+        146,
+        1258,
+        0
+      ],
+      "tableHash": "8f7a5faa4262cf3036151746994d80da17a2f74881637e3a91fe3119283086a2"
+    },
+    "android-metro": {
+      "factories": 7802,
+      "targets": 31122,
+      "startup": [
+        64,
+        1273,
+        0
+      ],
+      "tableHash": "82db4f9c7b30675de54cbf2c19ed970ad66227341b8c1380ca36cbbce884dedc"
+    }
+  },
+  "bytecode": {
+    "ios-metro": {
+      "bytes": 41237339,
+      "sha256": "cac5cacae69ad9ca2cb2a17104d68334be52254c54047305225b4dd157daecc7"
+    },
+    "ios-vena": {
+      "bytes": 41377150,
+      "sha256": "cbdd8492ce773a7709ed8c91e07c5c48b8108a1e37248dd3c319cc0e1a8483a3"
+    },
+    "android-vena": {
+      "bytes": 41316966,
+      "sha256": "c2b875feada6fc246329e8feca36f114ab009b9246f26bd4d15bf3c7c25d59a1"
+    },
+    "android-metro": {
+      "bytes": 41255159,
+      "sha256": "8be31be8e7e499db13d2b47c7a1dd2be33fafd22ace3cfe15a3e7074fccfeaf2"
+    }
+  }
+}

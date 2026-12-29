@@ -1,0 +1,61 @@
+{
+  "name": "vena-rn",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Experimental Blood compiler and React Native bundler",
+  "bin": {
+    "vena": "build/src/cli.js"
+  },
+  "scripts": {
+    "build": "sh scripts/build.sh",
+    "test": "node --require ./build/test/no-babel.js --test build/test/*.test.js",
+    "bench": "node bench/run.js",
+    "setup:react": "sh scripts/react-compiler.sh",
+    "bench:react": "sh scripts/react-compiler.sh && node --require ./build/test/no-babel.js build/bench/upstream.js && node --require ./build/test/no-babel.js build/bench/upstream.js --fixture-modes",
+    "bench:series": "ROUNDS=30 INTERVAL_MS=1000 node bench/cold-cli.js",
+    "bench:cli": "node bench/cold-cli.js",
+    "bench:compiler": "node bench/compiler.js",
+    "setup:apps": "npm ci --prefix example/mobile --legacy-peer-deps --ignore-scripts --no-audit --no-fund && npm ci --prefix example/legacy --ignore-scripts --no-audit --no-fund",
+    "test:apps": "npm run build:ts && node --require ./build/test/no-babel.js --test build/test/projects.integration.js",
+    "setup:expensify:full": "sh scripts/expensify.sh --full",
+    "bench:expensify:full": "node bench/expensify-full.js",
+    "setup:expensify": "sh scripts/expensify.sh",
+    "bench:expensify": "NODE_ENV=production node --require ./build/test/no-babel.js bench/expensify.js",
+    "setup:bluesky": "sh scripts/bluesky.sh",
+    "test:dev": "NODE_ENV=development EXPO_NO_TELEMETRY=1 node --require \"$PWD/build/test/no-babel.js\" --test build/test/dev.integration.js",
+    "bench:warm": "node bench/warm.js",
+    "bench:verify": "node bench/verify.js",
+    "toolchain": "sh scripts/toolchain.sh",
+    "bench:scopes": "node --require ./build/test/no-babel.js bench/scopes.js",
+    "bench:summary": "node bench/summary.js",
+    "test:react": "NODE_ENV=development node --require ./build/test/no-babel.js bench/react.js",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"bench/*.ts\" tsconfig.json",
+    "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\" \"bench/*.ts\" tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "build:ts": "tsc && chmod +x build/src/cli.js",
+    "pretest": "npm run build:ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "dependencies": {
+    "@jridgewell/gen-mapping": "^0.3.8",
+    "@jridgewell/remapping": "^2.3.5",
+    "@jridgewell/trace-mapping": "^0.3.31",
+    "@oxc-project/runtime": "^0.165.1",
+    "image-size": "^2.4.0",
+    "oxc-minify": "^0.165.1",
+    "oxc-resolver": "^11.0.0",
+    "oxc-transform": "^0.165.1",
+    "react-refresh": "^0.18.0",
+    "ws": "^8.18.3",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@jridgewell/sourcemap-codec": "^1.6.0",
+    "@types/node": "^24.19.5",
+    "@types/ws": "^8.18.2",
+    "oxc-parser": "^0.165.1",
+    "prettier": "^3.6.2"
+  }
+}

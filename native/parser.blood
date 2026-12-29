@@ -1,0 +1,304 @@
+namespace vena
+
+// A syntax-directed compiler. Parse a complete module or discard every edit.
+// A subset of the grammar is intentionally accepted so the host can delegate
+// unsupported grammar, plugin semantics and diagnostics to the project.
+enum Skip { Unsupported }
+struct Parser {
+    src: view str
+    tok: Token
+    out: str
+    spans: Vec<u8>
+    deps: Vec<str>
+    previous: u64 = 0
+    depth: u64 = 0
+    data_only: bool = true
+    typed: bool = false
+    jsx: bool = false
+    esm: bool = false
+}
+
+fn Parser.at(p: Parser, word: str) -> bool {
+    p.tok.kind != .Bad && p.src[p.tok.start..p.tok.end] == word
+}
+fn Parser.next(mut p: Parser) { p.previous = p.tok.end; p.tok = lex(p.src, p.tok.end) }
+fn Parser.eat(mut p: Parser, word: str) -> bool {
+    if !p.at(word) { return false }
+    p.next()
+    true
+}
+fn Parser.expect(mut p: Parser, word: str) fails { Skip } {
+    if !p.eat(word) { fail .Unsupported }
+}
+fn Parser.mark(mut p: Parser) {
+    p.spans.push_u32_le(p.out.len().to_u32())
+    p.spans.push_u32_le(p.tok.start.to_u32())
+}
+fn Parser.emit(mut p: Parser) {
+    p.mark()
+    let text = p.src[p.tok.start..p.tok.end].clone()
+    p.out.push(text)
+    p.next()
+}
+fn Parser.ident(mut p: Parser) -> str fails { Skip } {
+    if p.tok.kind != .Id { fail .Unsupported }
+    let name = p.src[p.tok.start..p.tok.end].clone()
+    p.next()
+    name
+}
+fn Parser.literal(mut p: Parser) -> str fails { Skip } {
+    if p.tok.kind != .String || byte(p.src, p.tok.start) == 96 { fail .Unsupported }
+    let value = p.src[p.tok.start + 1..p.tok.end - 1].clone()
+    if value.contains("\\") || value.contains("\"") { fail .Unsupported }
+    p.next()
+    value
+}
+fn Parser.finish(mut p: Parser) fails { Skip } {
+    if !p.eat(";") && !p.tok.newline && p.tok.kind != .End && !p.at("}") { fail .Unsupported }
+    p.out.push(";")
+}
+fn Parser.annotation(mut p: Parser) fails { Skip } {
+    if p.typed && p.eat(":") {
+        p.reference()?
+    }
+}
+fn precedence(p: Parser) -> u64 {
+    if p.at("||") || p.at("??") { 1 }
+    else if p.at("&&") { 2 }
+    else if p.at("===") || p.at("!==") || p.at("==") || p.at("!=") { 3 }
+    else if p.at("<") || p.at(">") || p.at("<=") || p.at(">=") { 4 }
+    else if p.at("+") || p.at("-") { 5 }
+    else if p.at("*") || p.at("/") || p.at("%") { 6 }
+    else { 0 }
+}
+
+fn Parser.list(mut p: Parser, close: str) fails { Skip } {
+    p.emit()
+    while !p.at(close) {
+        if p.at("...") { p.emit() }
+        p.expression(0)?
+        if !p.at(",") { break }
+        p.emit()
+    }
+    if !p.at(close) { fail .Unsupported }
+    p.emit()
+}
+fn Parser.object(mut p: Parser) fails { Skip } {
+    p.emit()
+    while !p.at("}") {
+        if p.at("...") {
+            p.data_only = false
+            p.emit()
+            p.expression(0)?
+        } else {
+            if !(p.tok.kind is .Id | .String | .Number) || p.at("__proto__") { fail .Unsupported }
+            let shorthand = p.tok.kind == .Id
+            p.emit()
+            if p.at(":") {
+                p.emit()
+                p.expression(0)?
+            } else if shorthand { p.data_only = false }
+            else { fail .Unsupported }
+        }
+        if !p.at(",") { break }
+        p.emit()
+    }
+    if !p.at("}") { fail .Unsupported }
+    p.emit()
+}
+
+fn Parser.expression(mut p: Parser, min: u64) fails { Skip } {
+    if p.depth >= 96 { fail .Unsupported }
+    p.depth += 1
+    if p.tok.kind is .String | .Number {
+        if p.at("'worklet'") || p.at("\"worklet\"") { fail .Unsupported }
+        p.emit()
+    } else if p.at("true") || p.at("false") || p.at("null") {
+        p.emit()
+    } else if p.eat("JSON") {
+        p.expect(".")?
+        p.expect("parse")?
+        p.expect("(")?
+        if p.tok.kind != .String { fail .Unsupported }
+        p.out.push("JSON.parse(")
+        p.emit()
+        p.expect(")")?
+        p.out.push(")")
+    } else if p.at("[") { p.list("]")? }
+    else if p.at("{") { p.object()? }
+    else if p.at("-") || p.at("+") || p.at("!") || p.at("~") || p.at("typeof") {
+        if p.at("typeof") { p.data_only = false }
+        let space = p.at("typeof") || p.at("-") || p.at("+")
+        p.emit()
+        if space { p.out.push(" ") }
+        p.expression(7)?
+    } else {
+        p.data_only = false
+        if p.at("<") && p.jsx { p.element()? }
+        else if p.at("(") {
+            p.emit()
+            let empty = p.at(")")
+            if !empty { p.expression(0)? }
+            if !p.at(")") { fail .Unsupported }
+            p.emit()
+            if empty && (!p.at("=>") || p.tok.newline) { fail .Unsupported }
+        } else if p.at("require") {
+            p.next()
+            p.expect("(")?
+            let name = p.literal()?
+            p.deps.push(name.clone())
+            p.out.push("require(\"$name\")")
+            p.expect(")")?
+        } else if p.tok.kind == .Id && !p.at("import") && !p.at("function") &&
+                  !p.at("class") && !p.at("await") && !p.at("yield") {
+            p.emit()
+        } else { fail .Unsupported }
+    }
+
+    while true {
+        if p.at(".") || p.at("?.") {
+            p.data_only = false
+            p.emit()
+            if p.tok.kind != .Id { fail .Unsupported }
+            p.emit()
+        } else if p.at("(") || p.at("[") || p.generic_call() {
+            p.data_only = false
+            if p.at("(") { p.list(")")? } else { p.list("]")? }
+        } else {
+            let prec = precedence(p)
+            if prec == 0 || prec < min { break }
+            p.data_only = false
+            let space = p.at("-") || p.at("+")
+            p.emit()
+            if space && (p.at("-") || p.at("+")) { p.out.push(" ") }
+            p.expression(prec + 1)?
+        }
+    }
+    if min == 0 && p.typed && p.eat("as") {
+        if p.tok.kind != .Id { fail .Unsupported }
+        p.next()
+    }
+    if min == 0 && p.at("?") {
+        p.data_only = false
+        p.emit()
+        p.expression(0)?
+        if !p.at(":") { fail .Unsupported }
+        p.emit()
+        p.expression(0)?
+    }
+    if min == 0 && !p.tok.newline && p.at("=>") {
+        p.data_only = false
+        p.emit()
+        if p.at("{") { p.block()? } else { p.expression(0)? }
+    }
+    p.depth -= 1
+}
+
+fn Parser.block(mut p: Parser) fails { Skip } {
+    p.expect("{")?
+    p.out.push("{")
+    while !p.eat("}") {
+        if p.at("const") { p.binding(false)? }
+        else if p.at("return") {
+            p.emit()
+            if !p.tok.newline && !p.at(";") && !p.at("}") {
+                p.out.push(" ")
+                p.expression(0)?
+            }
+            p.finish()?
+        } else { fail .Unsupported }
+    }
+    p.out.push("}")
+}
+
+fn Parser.binding(mut p: Parser, expose: bool) fails { Skip } {
+    p.mark()
+    let function = p.eat("function")
+    if !function { p.expect("const")? }
+    let name = p.ident()?
+    if name == "require" || name == "module" || name == "exports" { fail .Unsupported }
+    if function {
+        p.data_only = false
+        p.expect("(")?
+        p.out.push("function $name(")
+        while !p.at(")") {
+            let arg = p.ident()?
+            if arg == "require" { fail .Unsupported }
+            p.out.push(arg)
+            p.annotation()?
+            if !p.at(",") { break }
+            p.emit()
+        }
+        p.expect(")")?
+        p.out.push(")")
+        p.annotation()?
+        p.block()?
+    } else {
+        p.annotation()?
+        p.expect("=")?
+        p.out.push("const $name=")
+        p.expression(0)?
+        p.finish()?
+    }
+    if expose { p.out.push("exports.$name=$name;") }
+}
+
+fn Parser.module_body(mut p: Parser) fails { Skip } {
+    while p.tok.kind != .End {
+        if p.eat(";") { continue }
+        if p.at("import") {
+            p.esm = true
+            p.next()
+            if p.typed && p.eat("type") {
+                if p.eat("{") {
+                    while !p.eat("}") {
+                        if p.tok.kind != .Id && !p.at(",") { fail .Unsupported }
+                        p.next()
+                    }
+                } else { let _ = p.ident()? }
+                p.expect("from")?
+                let _ = p.literal()?
+                let _ = p.eat(";")
+                continue
+            }
+            p.data_only = false
+            if p.at("{") || p.at("*") {
+                p.named_import()?
+                continue
+            }
+            if p.tok.kind != .String {
+                let name = p.ident()?
+                if name == "require" || name == "exports" || name == "module" { fail .Unsupported }
+                p.expect("from")?
+                p.out.push("const $name=(m=>m&&m.__esModule?m.default:m)(")
+                let spec = p.literal()?
+                p.deps.push(spec.clone())
+                p.out.push("require(\"$spec\"))")
+            } else {
+                let spec = p.literal()?
+                p.deps.push(spec.clone())
+                p.out.push("require(\"$spec\")")
+            }
+            p.finish()?
+        } else {
+            let expose = p.eat("export")
+            if expose { p.esm = true }
+            if p.typed && p.eat("type") {
+                p.alias_type()?
+            } else if expose && p.at("{") {
+                p.export_list()?
+            } else if expose && p.eat("default") {
+                p.out.push("exports.default=")
+                p.expression(0)?
+                p.finish()?
+            } else if !expose && p.eat("module") {
+                p.expect(".")?
+                p.expect("exports")?
+                p.expect("=")?
+                p.out.push("module.exports=")
+                p.expression(0)?
+                p.finish()?
+            } else { p.binding(expose)? }
+        }
+    }
+}

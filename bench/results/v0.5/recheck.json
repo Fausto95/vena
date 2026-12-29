@@ -1,0 +1,2249 @@
+{
+  "app": "f48f479098a5b3d0c9d038343a30c838c7feedcd",
+  "name": "bsky.app",
+  "host": "Apple M3 Pro",
+  "arch": "arm64",
+  "node": "v24.22.1",
+  "metro": "0.88.2",
+  "babel": "7.29.7",
+  "expo": "59.0.7",
+  "reactNative": "0.89.1",
+  "hermes": "260318099.0.9",
+  "platform": "darwin",
+  "workers": 8,
+  "rounds": 3,
+  "minify": false,
+  "dev": false,
+  "profile": "hermes-stable",
+  "samples": [
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 1,
+      "ms": 32528.27,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "ms": 1839.92,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47914564,
+      "sha256": "3f8cec669113aa385bff3c15d4c6cdb7bf105d80aa9421894c5bbc657f57293a",
+      "map": "1e72777119f5fbad4caa7aa53afce50f85698929755b221d5caec2d171ffa9f2",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 1836.275901999994,
+          "worklets": 597.9793019999931,
+          "reactCompiler": 2271.042376999994,
+          "syntax": 2223.414988000003,
+          "modules": 870.0073219999988,
+          "maps": 389.89935699999614
+        },
+        "resolveMs": 581.1562590000052,
+        "readWorkerMs": 1414.9064700000038,
+        "transformWorkerMs": 8895.906692999984,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 6784.582951000008
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 749.6570769999987
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 1130.6878769999987
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 220.710872
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 10.267916000000127
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 1564.861292,
+        "worklets": 1012,
+        "orderAndCleanupMs": 13.585207999999966,
+        "serializeMs": 57.83375000000001,
+        "writeAndHashMs": 75.85716699999989
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "ms": 1384.35,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47929570,
+      "sha256": "9846fbdd16a1251a879fb582eb9dd2e751e41f3780973838ff0362ed2441a51a",
+      "map": "8afb420e16d31038d27c076d24f971c8b43273000e9578b63076cd312d4c9a8d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 1800.9857290000057,
+          "worklets": 186.77658000000918,
+          "reactCompiler": 2169.809680999988,
+          "syntax": 850.2408800000042,
+          "modules": 852.4102690000001,
+          "maps": 365.1786559999979
+        },
+        "resolveMs": 471.6546719999951,
+        "readWorkerMs": 501.2191979999989,
+        "transformWorkerMs": 6880.0753820000145,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 5296.085049999999
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 467.72854800000005
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 903.8644499999988
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 203.97662499999964
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.420708999999846
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 1113.436584,
+        "worklets": 1019,
+        "orderAndCleanupMs": 12.813791000000037,
+        "serializeMs": 84.11575000000016,
+        "writeAndHashMs": 86.47825000000012
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 1,
+      "ms": 31480.25,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "ms": 1324.45,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47914564,
+      "sha256": "3f8cec669113aa385bff3c15d4c6cdb7bf105d80aa9421894c5bbc657f57293a",
+      "map": "1e72777119f5fbad4caa7aa53afce50f85698929755b221d5caec2d171ffa9f2",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 1784.6965529999995,
+          "worklets": 188.84010800000357,
+          "reactCompiler": 2143.041781999988,
+          "syntax": 927.5317730000007,
+          "modules": 868.2113710000035,
+          "maps": 371.85449299999846
+        },
+        "resolveMs": 477.30819200000445,
+        "readWorkerMs": 487.7560620000012,
+        "transformWorkerMs": 6974.59504599999,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 5325.556861000004
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 507.6274199999997
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 934.2899249999983
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 198.28575400000005
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.835086000000246
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 1097.379958,
+        "worklets": 1012,
+        "orderAndCleanupMs": 13.807874999999967,
+        "serializeMs": 58.31941699999993,
+        "writeAndHashMs": 83.201458
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31618.92,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026193,
+      "sha256": "6de888f4cb62b948a9179393a232243e29432afe848b832524250cfad5aa1605",
+      "map": "203ee08c0b949dfe08b135bb74bee09d701f5c94a6e0e93d32b80fcb01e15239"
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 2,
+      "ms": 31988.47,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "ms": 1308.88,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47929570,
+      "sha256": "9846fbdd16a1251a879fb582eb9dd2e751e41f3780973838ff0362ed2441a51a",
+      "map": "8afb420e16d31038d27c076d24f971c8b43273000e9578b63076cd312d4c9a8d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 1713.9138170000056,
+          "worklets": 177.55526700000615,
+          "reactCompiler": 2071.904506999982,
+          "syntax": 876.4330280000004,
+          "modules": 863.7974839999982,
+          "maps": 364.53528400000675
+        },
+        "resolveMs": 495.2021080000031,
+        "readWorkerMs": 433.2949360000027,
+        "transformWorkerMs": 6718.607022999988,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 5108.230054
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 494.2312899999996
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 904.9949320000006
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 202.36357899999996
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.787167999999951
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 1047.51325,
+        "worklets": 1019,
+        "orderAndCleanupMs": 16.28795799999989,
+        "serializeMs": 63.443084,
+        "writeAndHashMs": 93.19499999999994
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "metro",
+      "round": 3,
+      "ms": 31470.78,
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58026225,
+      "sha256": "bfefbf87dbb4ef56947546a0d26cd9c00d68d79b07ab2df49b0bf4d58e040d24",
+      "map": "bb0efcbc4c9a69545436347af411d577ae0b5cb30ce4d8559a02dc9b0f414172"
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "ms": 1327.46,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 47914564,
+      "sha256": "3f8cec669113aa385bff3c15d4c6cdb7bf105d80aa9421894c5bbc657f57293a",
+      "map": "1e72777119f5fbad4caa7aa53afce50f85698929755b221d5caec2d171ffa9f2",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 1748.1464629999969,
+          "worklets": 183.63112300000094,
+          "reactCompiler": 2109.7946829999973,
+          "syntax": 899.6876489999972,
+          "modules": 847.6001789999967,
+          "maps": 390.1188570000026
+        },
+        "resolveMs": 470.4324329999981,
+        "readWorkerMs": 451.33564200000035,
+        "transformWorkerMs": 6885.718763,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 5232.715864000008
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 488.9470839999998
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 920.312315
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 0
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 230.2036680000002
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 13.539832000000132
+          }
+        },
+        "reactCompiler": 2650,
+        "graphMs": 1076.247459,
+        "worklets": 1012,
+        "orderAndCleanupMs": 16.100750000000062,
+        "serializeMs": 66.27049999999986,
+        "writeAndHashMs": 90.44870900000001
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "ms": 1675.38,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 47929570,
+      "sha256": "9846fbdd16a1251a879fb582eb9dd2e751e41f3780973838ff0362ed2441a51a",
+      "map": "8afb420e16d31038d27c076d24f971c8b43273000e9578b63076cd312d4c9a8d",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 2278.8683620000065,
+          "worklets": 238.93025900000373,
+          "reactCompiler": 2881.1262829999864,
+          "syntax": 1102.0815379999985,
+          "modules": 1129.8196800000067,
+          "maps": 560.7020119999955
+        },
+        "resolveMs": 538.3610489999924,
+        "readWorkerMs": 641.5164279999943,
+        "transformWorkerMs": 9065.349443999983,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 7175.704685000004
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 641.5132919999985
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 1009.2305919999994
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 225.40933599999963
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 13.491538999999875
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 0
+          }
+        },
+        "reactCompiler": 2651,
+        "graphMs": 1415.1050420000001,
+        "worklets": 1019,
+        "orderAndCleanupMs": 13.274166999999807,
+        "serializeMs": 84.09579200000007,
+        "writeAndHashMs": 83.24066599999992
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "metro",
+      "round": 3,
+      "ms": 32089.99,
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58063672,
+      "sha256": "b7af5f100911ddee9da1c738df81351945b7668ec35e299377649fef4e206eb9",
+      "map": "77a3fd9653d6ca70258c87a18af988b008faf15639e4eb3f4689dd430ec95c12"
+    }
+  ],
+  "comparisons": [
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 1,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.ios.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/save-image.ios.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7603,
+      "matchingTargets": 29957,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6319,
+        "stock": 6319,
+        "sameFrequencies": true,
+        "unique": 3956,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 1,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.android.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Share/Share.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/StyleSheet/processColor.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7610,
+      "matchingTargets": 29952,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6323,
+        "stock": 6323,
+        "sameFrequencies": true,
+        "unique": 3963,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 2,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.ios.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/save-image.ios.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7603,
+      "matchingTargets": 29957,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6319,
+        "stock": 6319,
+        "sameFrequencies": true,
+        "unique": 3956,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 2,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.android.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Share/Share.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/StyleSheet/processColor.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7610,
+      "matchingTargets": 29952,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6323,
+        "stock": 6323,
+        "sameFrequencies": true,
+        "unique": 3963,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "ios",
+      "engine": "vena",
+      "round": 3,
+      "nativeViews": {
+        "stock": 75,
+        "vena": 75,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6792,
+      "commonSource": 6792,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.ios.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/save-image.ios.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7603,
+      "matchingTargets": 29957,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6319,
+        "stock": 6319,
+        "sameFrequencies": true,
+        "unique": 3956,
+        "unrecognized": []
+      }
+    },
+    {
+      "platform": "android",
+      "engine": "vena",
+      "round": 3,
+      "nativeViews": {
+        "stock": 73,
+        "vena": 73,
+        "mismatches": []
+      },
+      "sourceOnlyStock": [],
+      "sourceOnlyVena": [],
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "sharedFiles": 6777,
+      "commonSource": 6777,
+      "targetDifferences": [
+        {
+          "file": "node_modules/react-native/index.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/BatchedBridge/MessageQueue.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev.js",
+            "node_modules/react-native/Libraries/Utilities/warnOnce.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processAspectRatio.js",
+          "missing": [],
+          "extra": [
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/StyleSheet/processTransform.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/stringifySafe.js",
+            "node_modules/invariant/browser.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Core/Timers/JSTimers.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Performance/Systrace.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/src/private/specs_DEPRECATED/modules/NativeExceptionsManager.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/Utilities/Platform.android.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Modal/Modal.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/ReactNative/AppContainer.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native/Libraries/Share/Share.js",
+          "missing": [],
+          "extra": [
+            "node_modules/react-native/Libraries/StyleSheet/processColor.js"
+          ]
+        },
+        {
+          "file": "node_modules/react-native-worklets/src/memory/serializable.native.ts",
+          "missing": [
+            "node_modules/react-native-worklets/src/index.ts"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/Lightbox/state.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/hooks/useLandingEntry.native.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/trendingWidget/Sync.native.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/media/copy-image.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/state/queries/actor-autocomplete.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/posts/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/PostControls/PostMenu/PostMenuItems.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/lib/hooks/useMinimalShellTransform.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/SignupQueued.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/atmosphere/apps/categories.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/ModerationInbox/components/ReportSubjectPreview/StatusSubjectPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/screens/Storybook/SharePlatforms.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/components/DisableEmail2FADialog.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/screens/Settings/NotificationSettings/components/SettingPreview.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/dms/EmojiReactionPicker.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/components/dms/replyPreview.ts",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/followingV2/home/PostFeed.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useAnchorCorrectionScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/followingV2/home/useSettleScrollHandlers.ts",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        },
+        {
+          "file": "src/features/composer/compat-ui/drafts/DraftsButton.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/features/composer/compat-ui/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/view/com/composer/photos/OpenCameraBtn.tsx",
+          "missing": [],
+          "extra": [
+            "node_modules/react/compiler-runtime.js"
+          ]
+        },
+        {
+          "file": "src/components/Lightbox/pager/ImagePager.tsx",
+          "missing": [
+            "node_modules/react/compiler-runtime.js"
+          ],
+          "extra": []
+        }
+      ],
+      "matchingEdges": 7610,
+      "matchingTargets": 29952,
+      "onlyStock": [
+        "node_modules/@babel/runtime/helpers/asyncIterator.js",
+        "node_modules/@babel/runtime/helpers/readOnlyError.js",
+        "node_modules/@babel/runtime/helpers/awaitAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/OverloadYield.js",
+        "node_modules/@babel/runtime/helpers/wrapAsyncGenerator.js",
+        "node_modules/@babel/runtime/helpers/asyncGeneratorDelegate.js"
+      ],
+      "onlyVena": [
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncIterator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutProperties.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectWithoutPropertiesLoose.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/objectSpread2.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/defineProperty.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPropertyKey.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/typeof.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/toPrimitive.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/awaitAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/OverloadYield.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/wrapAsyncGenerator.js",
+        "../../node_modules/@oxc-project/runtime/src/helpers/asyncGeneratorDelegate.js"
+      ],
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [],
+        "nestedDeltas": []
+      },
+      "messages": {
+        "total": 6323,
+        "stock": 6323,
+        "sameFrequencies": true,
+        "unique": 3963,
+        "unrecognized": []
+      }
+    }
+  ],
+  "reference": "Reused the stock Metro measurements in expo.json. All Vena samples ran again.",
+  "registry": {
+    "ios-metro": {
+      "factories": 7810,
+      "targets": 31122,
+      "startup": [
+        64,
+        1274,
+        0
+      ],
+      "tableHash": "e5af7d6366859a7b80cd94e458e19a7a8b3bdfd3093915459bf803881a9d5f10"
+    },
+    "ios-vena": {
+      "factories": 7816,
+      "targets": 31133,
+      "startup": [
+        127,
+        1270,
+        0
+      ],
+      "tableHash": "985ca00a9db8af730585a1929aea19dc987c4bf160e78d3195d9518085582846"
+    },
+    "android-vena": {
+      "factories": 7808,
+      "targets": 31133,
+      "startup": [
+        127,
+        1269,
+        0
+      ],
+      "tableHash": "7821026012aca0f66e8fa72ff9a6bc28687313aebd436001b82c1ed2ee8a02f6"
+    },
+    "android-metro": {
+      "factories": 7802,
+      "targets": 31122,
+      "startup": [
+        64,
+        1273,
+        0
+      ],
+      "tableHash": "82db4f9c7b30675de54cbf2c19ed970ad66227341b8c1380ca36cbbce884dedc"
+    }
+  },
+  "bytecode": {
+    "ios-metro": {
+      "bytes": 41237339,
+      "sha256": "cac5cacae69ad9ca2cb2a17104d68334be52254c54047305225b4dd157daecc7"
+    },
+    "ios-vena": {
+      "bytes": 41340511,
+      "sha256": "dbfa2388f75eed3b7e1774350c5e9e03cefdb660cbaae3649669b623ca5c2ae9"
+    },
+    "android-vena": {
+      "bytes": 41280086,
+      "sha256": "697ddf933d3b3b7f58375d074247f89d194650e76142e8b08a4753e54e98b2fd"
+    },
+    "android-metro": {
+      "bytes": 41255159,
+      "sha256": "8be31be8e7e499db13d2b47c7a1dd2be33fafd22ace3cfe15a3e7074fccfeaf2"
+    }
+  }
+}

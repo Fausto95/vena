@@ -1,0 +1,157 @@
+namespace vena
+
+@derive(std.Json)
+struct Item { key: str, value: str }
+
+@derive(std.Json)
+struct Rewrite { op: str, name: str, arg: str, items: Vec<Item> }
+
+fn emit(r: Rewrite) -> str {
+    let n = r.name
+    let a = r.arg
+    let out = ""
+    if r.op == "viewConfig" {
+        let direct = ""
+        let bubbling = ""
+        let attrs = ""
+        let handlers = ""
+        let internal = "require('react-native/unstable-internals-do-not-use')"
+        for item in r.items {
+            let k = std.json.encode(item.key)
+            let v = item.value
+            if v.starts_with("top") {
+                let t = std.json.encode(v)
+                handlers.push("$k:true,")
+                direct.push("$t:{registrationName:$k},")
+            } else if v.starts_with("bubble:") {
+                let t = std.json.encode(v[7..v.len()])
+                let capture = std.json.encode("${item.key}Capture")
+                handlers.push("$k:true,")
+                bubbling.push("$t:{phasedRegistrationNames:{bubbled:$k,captured:$capture}},")
+            } else if v == "color" { attrs.push("$k:$internal.colorAttribute,") }
+            else if v == "colors" { attrs.push("$k:{process:$internal.processColorArray},") }
+            else if v == "insets" { attrs.push("$k:{diff:$internal.insetsDiffer},") }
+            else if v == "point" { attrs.push("$k:{diff:$internal.pointsDiffer},") }
+            else if v == "image" { attrs.push("$k:{process:require('react-native').Image.resolveAssetSource},") }
+            else { attrs.push("$k:true,") }
+        }
+        let view = std.json.encode(n)
+        if handlers != "" { attrs.push("...$internal.ConditionallyIgnoredEventHandlers({$handlers}),") }
+        // Before the internals entry point existed, native view helpers
+        // were exported separately. Only rewrite the generated attributes.
+        if a == "legacy" {
+            attrs = attrs.replace("$internal.colorAttribute","{process:require('react-native/Libraries/StyleSheet/processColor').default}")
+            attrs = attrs.replace("$internal.processColorArray","require('react-native/Libraries/StyleSheet/processColorArray')")
+            attrs = attrs.replace("$internal.insetsDiffer","require('react-native/Libraries/Utilities/differ/insetsDiffer')")
+            attrs = attrs.replace("$internal.pointsDiffer","require('react-native/Libraries/Utilities/differ/pointsDiffer')")
+            attrs = attrs.replace("$internal.ConditionallyIgnoredEventHandlers","require('react-native/Libraries/NativeComponent/ViewConfigIgnore').ConditionallyIgnoredEventHandlers")
+        }
+        out = "export const __INTERNAL_VIEW_CONFIG={uiViewClassName:$view,"
+        if direct != "" { out.push("directEventTypes:{$direct},") }
+        if bubbling != "" { out.push("bubblingEventTypes:{$bubbling},") }
+        out.push("validAttributes:{$attrs}};\n")
+    } else if r.op == "component" {
+        let registry=if a=="" { "require('react-native').NativeComponentRegistry" } else { a.clone() }
+        out = "$registry.get(${std.json.encode(n)},()=>__INTERNAL_VIEW_CONFIG)"
+    } else if r.op == "commands" {
+        let proxy=if a=="legacy" { "require('react-native/Libraries/ReactNative/RendererProxy')" } else { "require('react-native/unstable-internals-do-not-use')" }
+        out = "({"
+        for item in r.items {
+            let k = std.json.encode(item.key)
+            out.push("$k:(ref,...args)=>$proxy.dispatchCommand(ref,$k,args),")
+        }
+        out.push("})")
+    } else if r.op == "read" {
+        if n == "default" { return "(_vDefault($a))" }
+        if n == "*" { return "(_vAll($a))" }
+        return "(0,require($a)[${std.json.encode(n)}])"
+    } else if r.op == "import" {
+        if r.items.len() == 0 { return "require($a);" }
+        out = "var $n=require($a);"
+        for item in r.items {
+            let k = item.key
+            let v = item.value
+            if k == "*" { out.push("var $v=$n;") }
+            else if k == "default" { out.push("var $v=$n&&$n.__esModule?$n.default:$n;") }
+            else { out.push("var $v=$n[${std.json.encode(k)}];") }
+        }
+    } else if r.op == "export" {
+        if a != "" && n != "lazy" { out.push("var $n=require($a);") }
+        for item in r.items {
+            let key = std.json.encode(item.key)
+            let value = if a == "" { item.value } else if n == "lazy" { if item.value == "*" { "_vAll($a)" } else { "require($a)[${std.json.encode(item.value)}]" } } else if item.value == "*" { n } else { "$n[${std.json.encode(item.value)}]" }
+            out.push("Object.defineProperty(exports,$key,{enumerable:true,get:function(){return $value}});")
+        }
+    } else if r.op == "star" {
+        out = "var $n=require($a);Object.keys($n).forEach(function(k){if(k!=='default'&&k!=='__esModule'&&!Object.prototype.hasOwnProperty.call(exports,k))Object.defineProperty(exports,k,{enumerable:true,get:function(){return $n[k]}})});"
+    } else if r.op == "expoDynamic" && r.items.len() == 1 {
+        let loader = r.items[0].value
+        out = "require($loader)($a,_vDeps.paths)"
+    } else if r.op == "dynamic" {
+        out = "Promise.resolve().then(function(){return require($a)})"
+    } else if r.op == "select" {
+        for key in [n.clone(), "native", "default"] {
+            for option in r.items {
+                if option.key == key { return "(${option.value})" }
+            }
+        }
+        out = "(void 0)"
+    } else if r.op == "flowEnum" {
+        out = "const $n=require('flow-enums-runtime')({"
+        for pair in r.items { out.push("${std.json.encode(pair.key)}:${pair.value},") }
+        out.push("});")
+    } else if r.op == "matchStatement" {
+        out = "switch($a){"
+        for pair in r.items {
+            if pair.key == "" { out.push("default:") }
+            else { out.push("case ${pair.key}:") }
+            out.push("${pair.value}break;")
+        }
+        out.push("}")
+    } else if r.op == "matchExpression" {
+        out = "(function(_v){switch(_v){"
+        for pair in r.items {
+            if pair.key == "" { out.push("default:") }
+            else { out.push("case ${pair.key}:") }
+            out.push("return (${pair.value});")
+        }
+        out.push("}})($a)")
+    } else if r.op == "flowComponent" {
+        out = "function $n({$a})"
+    } else if r.op == "flowHook" {
+        out = "function $n"
+    } else if r.op == "message" {
+        out = "({id:${std.json.encode(n)},message:${std.json.encode(a)}"
+        if r.items.len() != 0 {
+            out.push(",values:{")
+            for pair in r.items { out.push("${std.json.encode(pair.key)}:(${pair.value}),") }
+            out.push("}")
+        }
+        out.push("})")
+    }
+    out
+}
+
+fn lower(src: [u8]) -> std.bytes.Bytes fails { Skip } {
+    let .Ok(s) = try std.text.from_utf8_slice(src) else { fail .Unsupported }
+    let .Ok(records) = try std.json.decode<Vec<Rewrite>>(s) else { fail .Unsupported }
+    let parts = Vec.new<str>()
+    for record in records { parts.push(emit(record)) }
+    let result = std.bytes.Bytes.new()
+    result.push_str(std.json.encode(parts))
+    result
+}
+
+test "module interop and dynamic imports" {
+    let d = Rewrite { op: "dynamic", name: "", arg: "ids[0]", items: Vec.new<Item>() }
+    assert emit(d).contains("require(ids[0])")
+}
+
+
+test "Flow enums load the runtime and emit member values" {
+    let members = Vec.new<Item>()
+    members.push(Item { key: "Active", value: "1" })
+    let call = Rewrite { op: "flowEnum", name: "Mode", arg: "", items: members }
+    assert emit(call).contains("require('flow-enums-runtime')")
+    assert emit(call).contains("\"Active\":1")
+}

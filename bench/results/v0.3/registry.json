@@ -1,0 +1,82 @@
+{
+  "ios": {
+    "metro": {
+      "factories": 7810,
+      "targets": 31122,
+      "startup": [
+        64,
+        1274,
+        0
+      ],
+      "tableHash": "e5af7d6366859a7b80cd94e458e19a7a8b3bdfd3093915459bf803881a9d5f10"
+    },
+    "vena": {
+      "factories": 7810,
+      "targets": 31122,
+      "startup": [
+        64,
+        1274,
+        0
+      ],
+      "tableHash": "e5af7d6366859a7b80cd94e458e19a7a8b3bdfd3093915459bf803881a9d5f10"
+    },
+    "unresolved": [
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router"
+      ],
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router/build/global-state/getRouteInfoFromState"
+      ],
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router/build/global-state/internalNavigationEvents"
+      ],
+      [
+        "node_modules/@react-navigation/elements/lib/module/MaskedViewNative.js",
+        "@react-native-masked-view/masked-view"
+      ]
+    ]
+  },
+  "android": {
+    "metro": {
+      "factories": 7802,
+      "targets": 31122,
+      "startup": [
+        64,
+        1273,
+        0
+      ],
+      "tableHash": "82db4f9c7b30675de54cbf2c19ed970ad66227341b8c1380ca36cbbce884dedc"
+    },
+    "vena": {
+      "factories": 7802,
+      "targets": 31122,
+      "startup": [
+        64,
+        1273,
+        0
+      ],
+      "tableHash": "82db4f9c7b30675de54cbf2c19ed970ad66227341b8c1380ca36cbbce884dedc"
+    },
+    "unresolved": [
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router"
+      ],
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router/build/global-state/getRouteInfoFromState"
+      ],
+      [
+        "node_modules/@sentry/react-native/dist/js/tracing/expoRouterStore.js",
+        "expo-router/build/global-state/internalNavigationEvents"
+      ],
+      [
+        "node_modules/@react-navigation/elements/lib/module/MaskedViewNative.js",
+        "@react-native-masked-view/masked-view"
+      ]
+    ]
+  }
+}

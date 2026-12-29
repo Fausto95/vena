@@ -1,0 +1,164 @@
+namespace vena
+
+// Native component props are declared either by Flow spreads or by TS
+// interfaces. Inherited fields precede local overrides in registration order.
+struct Props { types:Map<str,u64>,seen:Map<str,bool>,items:Vec<Item> }
+fn attribute(key:str,raw:str) -> str {
+    if raw.contains("DirectEventHandler") || raw.contains("BubblingEventHandler") {
+        let event=if key.starts_with("on") { "top${key[2..key.len()]}" } else { key.clone() }
+        if raw.contains("BubblingEventHandler") { return "bubble:$event" }
+        return event
+    }
+    if raw.contains("ColorValue") && !raw.contains("UnsafeMixed<") {
+        if raw.contains("Array") || raw.contains("ColorValue[]") { return "colors" }
+        return "color"
+    }
+    if raw.contains("EdgeInsetsValue") { return "insets" }
+    if raw.contains("PointValue") { return "point" }
+    if raw.contains("ImageSource") { return "image" }
+    "simple"
+}
+fn Props.collect(mut props:Props,w:Words,name:str,level:u64) fails { Skip } {
+    if level>64 { fail .Unsupported }
+    if props.seen.get(name) ?? false { return }
+    props.seen.insert(name.clone(),true)
+    let start=props.types.get(name) ?? 0
+    if start==0 {
+        if level==0 { fail .Unsupported }
+        return
+    }
+    let i=start+2
+    if w.is_at(i,"extends") {
+        while i<w.end {
+            i+=1
+            if w.k(i)!=1 { fail .Unsupported }
+            props.collect(w,w.name(i),level+1)?
+            i=w.type_args(i+1)?
+            if w.k(i)!=',' { break }
+        }
+    }
+    if w.k(i)=='=' { i+=1 }
+    if (w.is_at(i,"Readonly") || w.is_at(i,"$$ReadOnly")) && w.k(i+1)=='<' { i+=2 }
+    if w.k(i)!='{' { fail .Unsupported }
+    let end=w.ts[i].pair
+    i+=1
+    while i<end {
+        if w.k(i)==',' || w.k(i)==';' || w.k(i)=='|' { i+=1; continue }
+        if w.k(i)==6 {
+            if w.k(i+1)==1 {
+                props.collect(w,w.name(i+1),level+1)?
+                i+=2
+            } else { i+=1 }
+            continue
+        }
+        if w.is_at(i,"readonly") || w.k(i)=='+' { i+=1 }
+        let key=w.key(i)?
+        i+=1
+        if w.k(i)=='?' { i+=1 }
+        if w.k(i)!=':' { fail .Unsupported }
+        let next=w.flow_type(i+1,0)?
+        let value=attribute(key,w.raw(i+1,next)?)
+        let found=false
+        for n in 0..props.items.len() {
+            if props.items[n].key==key {
+                props.items[n].value=value.clone()
+                found=true
+                break
+            }
+        }
+        if !found { props.items.push(Item { key,value }) }
+        i=next
+    }
+}
+fn view_config(mut w:Words,mut m:Module,legacy:bool) fails { Skip } {
+    let runtime=if legacy { "legacy" } else { "" }
+    let props=Props { types:Map.new<str,u64>(),seen:Map.new<str,bool>(),items:Vec.new<Item>() }
+    let first=0u64
+    let imports=Vec.new<Change>()
+    let i=1u64
+    while i<w.end {
+        if (w.is_at(i,"type") || w.is_at(i,"interface")) && w.k(i+1)==1 { props.types.insert(w.name(i+1),i) }
+        if w.static_import(i) {
+            let from=i+1
+            while from<w.end && w.k(from)!=3 { from=w.after(from) }
+            if from>=w.end { fail .Unsupported }
+            let helper=w.is_at(i+1,"codegenNativeComponent") || w.is_at(i+1,"codegenNativeCommands")
+            if w.k(i+1)=='{' {
+                // Inline type specifiers disappear along with the typed call.
+                // Keep evaluation of the corresponding runtime import.
+                let n=i+2
+                while n<w.ts[i+1].pair {
+                    if w.is_at(n,"type") && w.k(n+1)==1 {
+                        n+=2
+                        if w.is_at(n,"as") { n+=2 }
+                    } else if w.is_at(n,"codegenNativeComponent") || w.is_at(n,"codegenNativeCommands") {
+                        helper=true
+                        n+=1
+                    } else { helper=false; break }
+                    if w.k(n)==',' { n+=1 }
+                }
+            }
+            if helper {
+                let spec=std.json.encode(w.literal(from)?)
+                imports.push(Change { start:i,end:w.terminator(from+1),text:"import $spec;" })
+            }
+            i=w.terminator(from+1)
+            continue
+        }
+        if first==0 && w.k(i)!=3 && w.k(i)!=';' { first=i }
+        i=w.after(i)
+    }
+    let config=""
+    i=1
+    while i<w.end {
+        let view=w.is_at(i,"codegenNativeComponent")
+        if !(view || w.is_at(i,"codegenNativeCommands")) || w.k(i+1)!='<' || w.is_at(i-1,"function") || w.dot(i-1) { i+=1; continue }
+        let open=w.type_args(i+1)?
+        if w.k(open)!='(' { fail .Unsupported }
+        if view {
+            if config!="" || open!=i+4 { fail .Unsupported }
+            let name=w.literal(open+1)?
+            if w.k(open+2)==',' && w.k(open+3)=='{' {
+                let fields=w.fields(open+3)?
+                for field in fields {
+                    if field.name=="paperComponentName" { name=w.literal(field.start)? }
+                }
+            }
+            props.collect(w,w.name(i+2),0)?
+            config=emit(Rewrite { op:"viewConfig",name:name.clone(),arg:runtime.clone(),items:props.items.clone() })
+            let registry=w.fresh("_vNativeRegistry")
+            let binding=if legacy { "const $registry=require('react-native/Libraries/NativeComponent/NativeComponentRegistry');\n" }
+                        else { "const {NativeComponentRegistry:$registry}=require('react-native');\n" }
+            config="$binding$config"
+            m.edit(i,w.after(open),emit(Rewrite { op:"component",name,arg:registry,items:Vec.new<Item>() }))
+        } else {
+            let fields=w.fields(open+1)?
+            let commands=Vec.new<Item>()
+            for field in fields {
+                if field.name!="supportedCommands" { continue }
+                if w.k(field.start)!='[' { fail .Unsupported }
+                let j=field.start+1
+                while j<field.end-1 {
+                    commands.push(Item { key:w.literal(j)?,value:"" })
+                    j+=1
+                    if w.k(j)==',' { j+=1 }
+                }
+            }
+            if commands.is_empty() { fail .Unsupported }
+            m.edit(i,w.after(open),emit(Rewrite { op:"commands",name:"",arg:runtime.clone(),items:commands }))
+        }
+        i=w.after(open)
+    }
+    if config!="" {
+        for item in imports { m.edit(item.start,item.end,item.text) }
+        // Keep the side-effect imports before the generated registration.
+        if first==0 { fail .Unsupported }
+        if w.ts[first].change!=0 {
+            m.edit(first,w.ts[first].change,config)
+            w.ts[first].change=0
+        } else {
+            config.push(w.name(first))
+            m.edit(first,first+1,config)
+        }
+    }
+}

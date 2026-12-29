@@ -1,0 +1,348 @@
+{
+  "app": "f48f479098a5b3d0c9d038343a30c838c7feedcd",
+  "host": "Apple M3 Pro",
+  "node": "v24.22.1",
+  "workers": 8,
+  "rounds": 3,
+  "intervalMs": 2000,
+  "snapshot": false,
+  "audit": false,
+  "samples": [
+    {
+      "platform": "ios",
+      "round": 1,
+      "ms": 1117.62,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 48344169,
+      "sha256": "efec22032951d1f9d5cc03ed8aa67132042d875503a09ff4e354bdbb83b7cde1",
+      "map": "5a94be5cb5bfd840bfc3532c89aae3f543af565caff76a750794c353629df293",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 158.4624080000007,
+          "worklets": 200.29280399999894,
+          "syntax": 1016.35341,
+          "modulesAndReact": 640.2676310000011,
+          "maps": 259.2025849999965
+        },
+        "resolveMs": 533.8290720000042,
+        "readWorkerMs": 1396.9879519999945,
+        "transformWorkerMs": 3000.873016999986,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 2283.5625979999913
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 168.7527160000002
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 203.9082479999999
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 209.9114599999998
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 125.4587460000023
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 9.279248999999936
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 865.589458,
+        "worklets": 1012,
+        "orderAndCleanupMs": 12.855833999999959,
+        "serializeMs": 24.425084000000084,
+        "writeAndHashMs": 51.324333000000024
+      }
+    },
+    {
+      "platform": "android",
+      "round": 1,
+      "ms": 732.71,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 48362301,
+      "sha256": "4c541119030123096f519208e6e402470811009792da8d7a44ef9b6a2e7a0036",
+      "map": "a074b97a23bf4618476f10a9097566a5c2cb1d897e09571717f4704047cd6fcc",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 158.47023799999732,
+          "worklets": 182.5714600000025,
+          "syntax": 991.1508279999982,
+          "modulesAndReact": 629.3716220000007,
+          "maps": 253.72221900000204
+        },
+        "resolveMs": 353.27138099999974,
+        "readWorkerMs": 439.5208519999953,
+        "transformWorkerMs": 2892.376609999989,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 2194.495349000005
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 181.64625400000003
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 201.44278400000005
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 219.554963
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.720292000000001
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 87.51696799999922
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 565.309667,
+        "worklets": 1019,
+        "orderAndCleanupMs": 13.391374999999925,
+        "serializeMs": 24.322749999999928,
+        "writeAndHashMs": 51.52825000000007
+      }
+    },
+    {
+      "platform": "ios",
+      "round": 2,
+      "ms": 830.34,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 48344169,
+      "sha256": "efec22032951d1f9d5cc03ed8aa67132042d875503a09ff4e354bdbb83b7cde1",
+      "map": "5a94be5cb5bfd840bfc3532c89aae3f543af565caff76a750794c353629df293",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 210.54687400000148,
+          "worklets": 216.93072500000304,
+          "syntax": 1171.0674149999998,
+          "modulesAndReact": 738.097132,
+          "maps": 316.3041990000014
+        },
+        "resolveMs": 343.32263999999816,
+        "readWorkerMs": 529.7777819999982,
+        "transformWorkerMs": 3415.8171709999865,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 2609.030725000003
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 230.01279499999967
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 234.27138499999916
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 237.59458300000006
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 97.20326499999885
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 7.704417999999976
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 643.6459159999999,
+        "worklets": 1012,
+        "orderAndCleanupMs": 13.886417000000165,
+        "serializeMs": 32.34129199999995,
+        "writeAndHashMs": 53.46491600000002
+      }
+    },
+    {
+      "platform": "android",
+      "round": 2,
+      "ms": 757.14,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 48362301,
+      "sha256": "4c541119030123096f519208e6e402470811009792da8d7a44ef9b6a2e7a0036",
+      "map": "a074b97a23bf4618476f10a9097566a5c2cb1d897e09571717f4704047cd6fcc",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 150.95491299999992,
+          "worklets": 189.94870199999576,
+          "syntax": 1007.0029450000075,
+          "modulesAndReact": 614.5781039999983,
+          "maps": 250.45946500000295
+        },
+        "resolveMs": 346.1973429999999,
+        "readWorkerMs": 502.0928029999957,
+        "transformWorkerMs": 2894.1648970000083,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 2194.6100610000026
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 177.63236199999977
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 208.0355000000003
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 216.20908100000008
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 9.593916000000178
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 88.08397699999938
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 572.414292,
+        "worklets": 1019,
+        "orderAndCleanupMs": 13.934999999999945,
+        "serializeMs": 29.97524999999996,
+        "writeAndHashMs": 50.78754100000003
+      }
+    },
+    {
+      "platform": "ios",
+      "round": 3,
+      "ms": 704.29,
+      "modules": 7816,
+      "edges": 31137,
+      "bytes": 48344169,
+      "sha256": "efec22032951d1f9d5cc03ed8aa67132042d875503a09ff4e354bdbb83b7cde1",
+      "map": "5a94be5cb5bfd840bfc3532c89aae3f543af565caff76a750794c353629df293",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 150.09252000000262,
+          "worklets": 177.67294999999456,
+          "syntax": 944.4290160000043,
+          "modulesAndReact": 603.7110910000023,
+          "maps": 239.91326499999832
+        },
+        "resolveMs": 313.79819399999957,
+        "readWorkerMs": 463.57088899999815,
+        "transformWorkerMs": 2760.5692810000046,
+        "byBackend": {
+          "oxc": {
+            "count": 6712,
+            "workerMs": 2108.1148159999957
+          },
+          "flow": {
+            "count": 480,
+            "workerMs": 164.90379900000016
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 193.06112899999962
+          },
+          "asset": {
+            "count": 311,
+            "workerMs": 79.04882400000064
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 206.60667100000015
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.834041999999982
+          }
+        },
+        "reactCompiler": 2650,
+        "memoizedModules": 1175,
+        "graphMs": 531.105,
+        "worklets": 1012,
+        "orderAndCleanupMs": 14.269000000000005,
+        "serializeMs": 27.60220800000002,
+        "writeAndHashMs": 54.73624999999993
+      }
+    },
+    {
+      "platform": "android",
+      "round": 3,
+      "ms": 829.3,
+      "modules": 7808,
+      "edges": 31137,
+      "bytes": 48362301,
+      "sha256": "4c541119030123096f519208e6e402470811009792da8d7a44ef9b6a2e7a0036",
+      "map": "a074b97a23bf4618476f10a9097566a5c2cb1d897e09571717f4704047cd6fcc",
+      "blood": 50,
+      "profile": {
+        "stages": {
+          "preprocess": 167.04282799999925,
+          "worklets": 206.41898700000047,
+          "syntax": 1230.449270999995,
+          "modulesAndReact": 689.3711820000001,
+          "maps": 274.11660200000176
+        },
+        "resolveMs": 373.38308400000153,
+        "readWorkerMs": 523.5680430000003,
+        "transformWorkerMs": 3578.032423000015,
+        "byBackend": {
+          "oxc": {
+            "count": 6700,
+            "workerMs": 2671.9156350000158
+          },
+          "flow": {
+            "count": 478,
+            "workerMs": 213.12633000000076
+          },
+          "worklets": {
+            "count": 255,
+            "workerMs": 203.07495800000038
+          },
+          "blood": {
+            "count": 50,
+            "workerMs": 396.848956
+          },
+          "json": {
+            "count": 8,
+            "workerMs": 8.299666999999971
+          },
+          "asset": {
+            "count": 317,
+            "workerMs": 84.76687700000019
+          }
+        },
+        "reactCompiler": 2651,
+        "memoizedModules": 1178,
+        "graphMs": 656.179709,
+        "worklets": 1019,
+        "orderAndCleanupMs": 12.674125000000004,
+        "serializeMs": 25.360625000000027,
+        "writeAndHashMs": 52.75700000000006
+      }
+    }
+  ]
+}

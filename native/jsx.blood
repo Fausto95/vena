@@ -1,0 +1,63 @@
+namespace vena
+
+// Lower a deliberately small JSX grammar. Text with entities, whitespace
+// folding, spreads and namespaced attributes must use the JSX plugin.
+fn Parser.element(mut p: Parser) fails { Skip } {
+    if p.depth >= 96 { fail .Unsupported }
+    p.depth += 1
+    p.mark()
+    p.expect("<")?
+    let tag = p.ident()?
+    p.deps.push("react")
+    p.out.push("require(\"react\").createElement(")
+    if tag.byte(0) >= 'a' && tag.byte(0) <= 'z' { p.out.push("\"$tag\"") }
+    else { p.out.push(tag) }
+    p.out.push(",{")
+    while p.tok.kind == .Id {
+        let name = p.ident()?
+        if name == "__proto__" { fail .Unsupported }
+        p.out.push("$name:")
+        if !p.eat("=") { p.out.push("true") }
+        else if p.eat("{") { p.expression(0)?; p.expect("}")? }
+        else {
+            let value = p.literal()?
+            if value.contains("&") || value.contains("\"") { fail .Unsupported }
+            p.out.push("\"$value\"")
+        }
+        p.out.push(",")
+    }
+    p.out.push("}")
+    if p.eat("/") { p.expect(">")? }
+    else {
+        if !p.at(">") { fail .Unsupported }
+        let cursor = p.tok.end
+        p.next()
+        while true {
+            if cursor != p.tok.start { fail .Unsupported }
+            if p.at("<") && byte(p.src, p.tok.end) == '/' {
+                p.next()
+                p.expect("/")?
+                if p.ident()? != tag { fail .Unsupported }
+                if !p.at(">") { fail .Unsupported }
+                p.next()
+                break
+            }
+            p.out.push(",")
+            if p.eat("{") {
+                p.expression(0)?
+                cursor = p.tok.end
+                p.expect("}")?
+            } else if p.at("<") {
+                p.element()?
+                cursor = p.previous
+            } else if p.tok.kind is .Id | .Number {
+                p.out.push("\"")
+                cursor = p.tok.end
+                p.emit()
+                p.out.push("\"")
+            } else { fail .Unsupported }
+        }
+    }
+    p.out.push(")")
+    p.depth -= 1
+}

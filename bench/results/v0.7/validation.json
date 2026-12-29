@@ -1,0 +1,44 @@
+{
+  "ios": {
+    "sha256": "c43a94dfb0667d7beed536c4e5332fb2441f5a1e7391fa48fc0c693eec9f6915",
+    "mapSha256": "1f544bb2c9a758a3393631174ed1ed09b1df3290d45b9540ea6050c44210f954",
+    "bytecodeSha256": "103e58fd9d1909ac88c6498e8ea6f85f9f8257bf2647bfea24433b3295fd2763",
+    "registry": {
+      "factories": 7816,
+      "targets": 31133,
+      "startup": [
+        127,
+        1270,
+        0
+      ],
+      "tableHash": "eedaf333c4ac2ef9f1943b77c4301ac075c3f65ca12acfb96f04c56c21cc5fac"
+    },
+    "sections": 7505,
+    "traced": 7483,
+    "markerOrEmpty": 22,
+    "withSource": 7483,
+    "identicalColdBuilds": 3,
+    "optionalSlots": 4
+  },
+  "android": {
+    "sha256": "9868675fc11b37de8c63becc88f89610a92717e4d604e2b9218276b092ec0d0f",
+    "mapSha256": "17a6d7faf750b3a73976877f739cdaafdf38295c6ecef921664323870cd1baef",
+    "bytecodeSha256": "245c88049d20611ec1c2e9222ff0239a98b78209182130c419b2dff7590c5b6c",
+    "registry": {
+      "factories": 7808,
+      "targets": 31133,
+      "startup": [
+        127,
+        1269,
+        0
+      ],
+      "tableHash": "e75c8a76bffd027e79c03a01520613ebba4588d6091c9d679af37e1f88179315"
+    },
+    "sections": 7491,
+    "traced": 7469,
+    "markerOrEmpty": 22,
+    "withSource": 7469,
+    "identicalColdBuilds": 3,
+    "optionalSlots": 4
+  }
+}

@@ -1,0 +1,73 @@
+namespace vena
+
+fn compile(s: str, flags: u32) -> std.bytes.Bytes fails { Skip } {
+    if s.contains("\u{2028}") || s.contains("\u{2029}") { fail .Unsupported }
+    let p = Parser {
+        src: s, tok: lex(s, 0), out: "", spans: Vec.new<u8>(), deps: Vec.new<str>(),
+        typed: flags & 1 != 0, jsx: flags & 2 != 0,
+    }
+    p.module_body()?
+    if flags & 4 != 0 && !p.data_only { fail .Unsupported }
+    let output = std.bytes.Bytes.new()
+    output.push_u32_le(if p.esm { 1 } else { 0 })
+    output.push_u32_le(p.spans.len().to_u32())
+    output.push_bytes(p.spans)
+    output.push_u32_le(p.deps.len().to_u32())
+    for dep in p.deps {
+        output.push_u32_le(dep.len().to_u32())
+        output.push_str(dep)
+    }
+    output.push_str(p.out)
+    output
+}
+
+// Caller owns both buffers. Zero signals a grammar miss. A short buffer
+// reports the size required for retry without writing a partial result.
+@export("vena_run")
+pub fn run(op: u32, src: [u8], mut dst: [u8]) -> u64 {
+    let base=op&255
+    let output = if op>=256 && (base==21 || base==22) {
+        rewrite_mode(src,false,base==22,true,op/256) ?? std.bytes.Bytes.new()
+    } else if op == 17 || op == 23 { strip_flow(src,op==23) ?? std.bytes.Bytes.new() } else if op == 16 || op == 19 {
+        prepare(src,op) ?? std.bytes.Bytes.new()
+    } else if op == 13 || op == 18 || (op >= 20 && op <= 22) { rewrite_module(src,op==18,op==20 || op==22,op>=21) ?? std.bytes.Bytes.new() } else if op == 8 {
+        order(src) ?? std.bytes.Bytes.new()
+    } else if op == 12 {
+        compose_maps(src,0) ?? std.bytes.Bytes.new()
+    } else if op == 14 {
+        if src.len() < 4 { return 0 }
+        let r = std.bytes.Reader.new(src)
+        let count = (r.u32_le() ?? 0).to_u64()
+        compose_maps(src[4..src.len()],count) ?? std.bytes.Bytes.new()
+    } else if op == 10 {
+        lower(src) ?? std.bytes.Bytes.new()
+    } else if op == 11 {
+        link(src, true) ?? std.bytes.Bytes.new()
+    } else if op == 9 {
+        link(src, false) ?? std.bytes.Bytes.new()
+    } else {
+        let .Ok(s) = try std.text.from_utf8_slice(src) else { return 0 }
+        compile(s, op) ?? std.bytes.Bytes.new()
+    }
+    if output.len() <= dst.len() {
+        let _ = std.slice.copy_from(mut dst, output.view_of())
+    }
+    output.len()
+}
+
+test "a typed function and JSX compile to CommonJS" {
+    let output = compile("export function Greet(name: string) {return <Text>{name}</Text>}", 3)?
+    let text = std.text.from_utf8_lossy(output.view_of())
+    assert text.contains("function Greet(name){return require(\"react\").createElement(Text,{},name);}exports.Greet=Greet;")
+}
+
+test "unsupported input is never partly emitted" {
+    let result = try compile("export const n = 1; class Foo {}", 3)
+    assert result is .Err(_)
+}
+
+test "precedence and ASI" {
+    let result = compile("export const v: number = 1 + 2 * 3\nconst s = 'x'", 1)?
+    let text = std.text.from_utf8_lossy(result.view_of())
+    assert text.ends_with("const v=1+2*3;exports.v=v;const s='x';")
+}

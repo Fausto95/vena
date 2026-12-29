@@ -1,0 +1,110 @@
+{
+  "seconds": {
+    "ios": {
+      "metro": 31.61892,
+      "vena": 2.72363,
+      "deltaPct": -91.39
+    },
+    "android": {
+      "metro": 31.98847,
+      "vena": 2.70038,
+      "deltaPct": -91.56
+    }
+  },
+  "parity": {
+    "ios": {
+      "modules": [
+        7810,
+        7800
+      ],
+      "dependencies": [
+        31126,
+        30904
+      ],
+      "commonSources": 6776,
+      "app": {
+        "stock": 2700,
+        "vena": 2700,
+        "common": 2700
+      },
+      "sharedTargets": 29718,
+      "worklets": {
+        "stock": 1012,
+        "vena": 1012,
+        "workletOwners": 254,
+        "workletDeltas": [
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ],
+        "nestedDeltas": []
+      },
+      "assets": {
+        "stock": 311,
+        "vena": 311,
+        "identical": 311
+      },
+      "messages": {
+        "total": 6319,
+        "stock": 6319,
+        "sameFrequencies": true,
+        "unique": 3956,
+        "unrecognized": []
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "stableVenaCode": true,
+      "stableVenaMaps": true
+    },
+    "android": {
+      "modules": [
+        7802,
+        7792
+      ],
+      "dependencies": [
+        31126,
+        30903
+      ],
+      "commonSources": 6761,
+      "app": {
+        "stock": 2701,
+        "vena": 2701,
+        "common": 2701
+      },
+      "sharedTargets": 29713,
+      "worklets": {
+        "stock": 1019,
+        "vena": 1019,
+        "workletOwners": 254,
+        "workletDeltas": [
+          {
+            "file": "src/view/com/pager/TabBar.tsx",
+            "stock": 15,
+            "vena": 13
+          }
+        ],
+        "nestedDeltas": []
+      },
+      "assets": {
+        "stock": 317,
+        "vena": 317,
+        "identical": 317
+      },
+      "messages": {
+        "total": 6323,
+        "stock": 6323,
+        "sameFrequencies": true,
+        "unique": 3963,
+        "unrecognized": []
+      },
+      "sameOrder": false,
+      "sameBundle": false,
+      "sameMap": false,
+      "stableVenaCode": true,
+      "stableVenaMaps": true
+    }
+  }
+}

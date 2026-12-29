@@ -1,0 +1,353 @@
+namespace vena
+
+// Erasure preserves UTF-16 columns so the following syntax transform can map
+// directly to the original source. Leave ambiguous productions to the parser.
+fn blank(mut out:std.bytes.Bytes,s:str) {
+    let i=0u64
+    while i<s.len() {
+        let c=s.byte(i)
+        if c=='\r' || c=='\n' { out.push_byte(c) }
+        else if c==226 && byte(s,i+1)==128 && (byte(s,i+2)==168 || byte(s,i+2)==169) {
+            out.push_str(s[i..i+3])
+            i+=2
+        } else if c<128 || c>=192 {
+            out.push_byte(' ')
+            if c>=240 { out.push_byte(' ') }
+        }
+        i+=1
+    }
+}
+fn Words.erase(mut w:Words,from:u64,end:u64) fails { Skip } {
+    if from==0 || end<=from || end>w.end { fail .Unsupported }
+    w.ts[from].change=end
+}
+fn Words.type_args(w:Words,start:u64) -> u64 fails { Skip } {
+    if w.k(start)!='<' { return start }
+    let depth=1u64
+    let i=start+1
+    while i<w.end {
+        let k=w.k(i)
+        if k=='<' { depth+=1 }
+        else if k=='>' {
+            depth-=1
+            if depth==0 { return i+1 }
+        } else if k==';' || k==')' || k=='}' || k==']' { break }
+        i=w.after(i)
+    }
+    fail .Unsupported
+}
+fn Words.flow_type(w:Words,start:u64,level:u64) -> u64 fails { Skip } {
+    if level>64 { fail .Unsupported }
+    let i=start
+    if w.k(i)=='|' || w.k(i)=='&' { i+=1 }
+    while i<w.end {
+        if w.k(i)=='?' { i+=1 }
+        if w.is_at(i,"implies") || (w.is_at(i,"interface") && w.k(i+1)=='{') { i+=1 }
+        if w.is_at(i+1,"is") { i+=2 }
+        if w.is_at(i,"typeof") || w.is_at(i,"keyof") || w.is_at(i,"renders") { i+=1 }
+        if w.k(i)=='<' { i=w.type_args(i)? }
+        let k=w.k(i)
+        if w.is_at(i,"component") && (w.k(i+1)=='<' || w.k(i+1)=='(') {
+            i=w.type_args(i+1)?
+            if w.k(i)!='(' { fail .Unsupported }
+            i=w.after(i)
+            if w.is_at(i,"renders") { i=w.flow_type(i+1,level+1)? }
+        } else if k==1 || k==2 || k==3 {
+            i+=1
+            while w.k(i)=='.' && w.k(i+1)==1 { i+=2 }
+            i=w.type_args(i)?
+        } else if k=='(' || k=='{' || k=='[' {
+            i=w.after(i)
+            if k=='(' && w.k(i)==5 && !w.is_at(start,"?") { return w.flow_type(i+1,level+1)? }
+        } else { fail .Unsupported }
+        while w.k(i)=='[' { i=w.after(i) }
+        if w.k(i)!='|' && w.k(i)!='&' { return i }
+        if w.k(i+1)==w.k(i) { return i }
+        i+=1
+    }
+    fail .Unsupported
+}
+fn Words.flow_import(mut w:Words,start:u64) -> u64 fails { Skip } {
+    let i=start+1
+    if w.k(i)==3 { return w.terminator(i+1) }
+    let only=w.is_at(i,"type") || w.is_at(i,"typeof")
+    if only { i+=1 }
+    let def=w.k(i)==1
+    if def {
+        i+=1
+        if w.k(i)==',' { i+=1 }
+    }
+    if w.k(i)=='*' { i+=3 }
+    else if w.k(i)=='{' {
+        let last=w.ts[i].pair
+        let j=i+1
+        let kept=false
+        while !only && j<last {
+            let from=j
+            let type_only=w.is_at(j,"type") || w.is_at(j,"typeof")
+            if type_only { j+=1 } else { kept=true }
+            if w.k(j)!=1 { fail .Unsupported }
+            j+=1
+            if w.is_at(j,"as") { j+=2 }
+            if j<last && w.k(j)!=',' { fail .Unsupported }
+            if type_only { w.erase(from,if j<last { j+1 } else { j })? }
+            j+=1
+        }
+        if !kept && last>i+1 {
+            if def { w.erase(i-1,last+1)? } else { only=true }
+        }
+        i=last+1
+    }
+    if !w.is_at(i,"from") || w.k(i+1)!=3 { fail .Unsupported }
+    i=w.terminator(i+2)
+    if only { w.erase(start,i)? }
+    i
+}
+fn Words.flow_decl(mut w:Words,start:u64,i:u64) -> u64 fails { Skip } {
+    let j=i
+    if w.is_at(j,"type") && (w.is_at(j+1,"of") || w.is_at(j+1,"in")) && (w.is_at(j-1,"const") || w.is_at(j-1,"let") || w.is_at(j-1,"var")) { return start }
+    if w.is_at(j,"opaque") { j+=1 }
+    if w.is_at(j,"type") && (w.k(j+1)=='{' || w.k(j+1)=='*') {
+        j=w.after(j+1)
+        if w.is_at(j,"from") && w.k(j+1)==3 { j+=2 }
+        j=w.terminator(j)
+    } else if w.is_at(j,"interface") {
+        j=w.type_args(j+2)?
+        if w.is_at(j,"extends") {
+            j=w.flow_type(j+1,0)?
+            while w.k(j)==',' { j=w.flow_type(j+1,0)? }
+        }
+        if w.k(j)!='{' { fail .Unsupported }
+        j=w.after(j)
+    } else if w.is_at(j,"type") && w.k(j+1)==1 {
+        j=w.type_args(j+2)?
+        if w.k(j)==':' { j=w.flow_type(j+1,0)? }
+        if w.k(j)!='=' { fail .Unsupported }
+        j=w.flow_type(j+1,0)?
+        if w.k(j)==5 { j=w.flow_type(j+1,0)? }
+        while w.is_at(j,"extends") {
+            j=w.flow_type(j+1,0)?
+            if w.k(j)!='?' { fail .Unsupported }
+            j=w.flow_type(j+1,0)?
+            if w.k(j)!=':' { fail .Unsupported }
+            j=w.flow_type(j+1,0)?
+        }
+        if w.k(j)!=';' && j<w.end {
+            let gap=w.src[w.ts[j-1].hi..w.ts[j].lo]
+            if !gap.contains("\n") && !gap.contains("\r") { fail .Unsupported }
+        }
+        j=w.terminator(j)
+    } else { return start }
+    w.erase(start,j)?
+    j
+}
+fn Words.flow_class(mut w:Words,start:u64) fails { Skip } {
+    let i=start+1
+    if w.k(i)==1 && !w.is_at(i,"extends") { i+=1 }
+    if w.k(i)=='<' {
+        let j=w.type_args(i)?
+        w.erase(i,j)?
+        i=j
+    }
+    if w.is_at(i,"extends") {
+        i+=1
+        if w.k(i)=='(' {
+            // The main scan will also visit casts inside this expression.
+            i=w.after(i)
+        } else {
+            if w.k(i)!=1 { fail .Unsupported }
+            i+=1
+            while w.k(i)=='.' { i+=2 }
+            if w.k(i)=='<' {
+                let j=w.type_args(i)?
+                w.erase(i,j)?
+                i=j
+            }
+            if w.k(i)=='(' { i=w.after(i) }
+        }
+    }
+    if w.is_at(i,"implements") {
+        let from=i
+        i=w.flow_type(i+1,0)?
+        while w.k(i)==',' { i=w.flow_type(i+1,0)? }
+        w.erase(from,i)?
+    }
+    if w.k(i)!='{' { fail .Unsupported }
+    w.ts[i].class_body=true
+}
+fn Words.flow_annotation(mut w:Words,start:u64,colon:u64) -> u64 fails { Skip } {
+    let j=w.flow_type(colon+1,0)?
+    if w.k(j)==5 && w.k(start-1)==')' && w.k(w.ts[start-1].pair-1)=='>' {
+        let next=w.flow_type(j+1,0) ?? 0
+        if next!=0 && w.k(next)=='{' { j=next }
+    }
+    if w.k(j)==5 && (w.k(start-1)!=')' || w.is_at(w.ts[start-1].pair-1,"function") || (w.ts[start-1].pair>1 && w.is_at(w.ts[start-1].pair-2,"function"))) { j=w.flow_type(j+1,0)? }
+    let k=w.k(j)
+    if k==5 && w.src[w.ts[colon].lo..w.ts[j-1].hi].contains("\n") {
+        if w.k(start-1)!=')' { fail .Unsupported }
+        w.erase(start-1,j)?
+        return j
+    }
+    if k!=';' && k!='=' && k!=',' && k!='{' && k!=')' && k!=5 { fail .Unsupported }
+    w.erase(start,j)?
+    j
+}
+fn Words.erase_types(mut w:Words,mut m:Module) fails { Skip } {
+    let i=1u64
+    while i<w.end {
+        if w.ts[i].change!=0 { i=w.ts[i].change; continue }
+        let k=w.k(i)
+        let parent=w.ts[i].parent
+        if w.ts[parent].class_body && w.is_at(i,"readonly") && w.k(i+1)==1 { w.erase(i,i+1)?; i+=1; continue }
+        if k==1 && !w.dot(i-1) {
+            if w.static_import(i) { i=w.flow_import(i)?; continue }
+            if w.is_at(i,"export") && w.k(i+1)=='{' { i=w.after(i+1); continue }
+            let decl=if w.is_at(i,"export") { i+1 } else { i }
+            if w.is_at(decl,"type") || w.is_at(decl,"opaque") || w.is_at(decl,"interface") {
+                let j=w.flow_decl(i,decl)?
+                if j>i { i=j; continue }
+            }
+            if w.is_at(i,"declare") && w.is_at(i+1,"function") && w.k(i+2)==1 {
+                let j=w.type_args(i+3)?
+                if w.k(j)!='(' || w.k(w.after(j))!=':' { fail .Unsupported }
+                j=w.flow_type(w.after(j)+1,0)?
+                if w.k(j)!=';' { fail .Unsupported }
+                w.erase(i,j+1)?
+                i=j+1
+                continue
+            }
+            if w.is_at(i,"declare") && w.is_at(i+1,"var") && w.k(i+3)==':' {
+                let j=w.flow_type(i+4,0)?
+                if w.k(j)!=';' { fail .Unsupported }
+                w.erase(i,j+1)?
+                i=j+1
+                continue
+            }
+            if ((w.is_at(i,"component") || w.is_at(i,"hook") || w.is_at(i,"enum")) && w.k(i+1)==1) ||
+               (w.is_at(i,"match") && w.k(i+1)=='(' && w.k(w.after(i+1))=='{') {
+                i=w.flow_special(mut m,i)?
+                continue
+            }
+            if w.is_at(i,"declare") && w.k(i+1)==1 { fail .Unsupported }
+            if w.is_at(i,"class") && w.k(i+1)!=':' { w.flow_class(i)? }
+            if w.is_at(i,"as") && w.k(i+1)!=':' && w.k(i-1)!='{' && w.k(i-1)!=',' {
+                let j=w.flow_type(i+1,0)?
+                if w.k(j)=='.' || w.k(j)=='[' || w.k(j)=='(' { fail .Unsupported }
+                w.erase(i,j)?
+                i=j
+                continue
+            }
+        }
+        if k=='<' && (w.k(i-1)==1 || w.k(i-1)=='=' || w.k(i-1)=='(' || w.k(i-1)==',' || w.k(i-1)==':') {
+            let j=w.type_args(i) ?? i
+            if j>i && w.k(j)=='(' {
+                if w.k(i-1)==1 && !w.is_at(i-1,"function") && w.ts[i-1].hi!=w.ts[i].lo { fail .Unsupported }
+                w.erase(i,j)?
+                i=j
+                continue
+            }
+        }
+        if k==':' || (k=='?' && w.k(i+1)==':') {
+            let colon=if k==':' { i } else { i+1 }
+            let prev=w.k(i-1)
+            let name=if prev=='}' || prev==']' || prev==')' { w.ts[i-1].pair } else { i-1 }
+            if name==0 { fail .Unsupported }
+            let before=w.k(name-1)
+            let variable=w.is_at(name-1,"let") || w.is_at(name-1,"const") || w.is_at(name-1,"var")
+            let field=w.ts[parent].class_body && (before=='{' || before==';' || before=='}' || before=='#' || w.is_at(name-1,"static") || w.is_at(name-1,"readonly"))
+            let param=w.k(parent)=='(' && (before=='(' || before==',' || before==6)
+            // Complex casts can end in a member, a call or an operator.
+            // A ternary colon at this nesting depth still belongs to the value.
+            if (!param || prev==')') && !field && !variable && w.k(parent)=='(' {
+                let j=w.flow_type(colon+1,0) ?? 0
+                if j!=0 && j==w.ts[parent].pair {
+                    let p=parent+1
+                    while p<i {
+                        if w.k(p)=='?' {
+                            if w.k(p+1)!='?' { break }
+                            p+=2
+                        } else { p=w.after(p) }
+                    }
+                    if p==i { w.erase(i,j)?; i=j; continue }
+                }
+            }
+            if prev==')' && !variable && !field {
+                // A conditional value that ends in a call can precede a colon.
+                let j=w.flow_type(colon+1,0) ?? 0
+                if j!=0 && w.k(j)==5 && w.k(name-1)==1 {
+                    let more=w.flow_type(j+1,0) ?? 0
+                    if more!=0 && w.k(more)=='{' { w.erase(i,more)?; i=more; continue }
+                }
+                if j==0 || (w.k(j)!='{' && w.k(j)!=5) { i+=1; continue }
+                if before=='?' && w.k(j)!=5 { fail .Unsupported }
+            } else if !variable && !field && !param { i+=1; continue }
+            if w.is_at(name,"this") {
+                if !param || before!='(' { fail .Unsupported }
+                let j=w.flow_type(colon+1,0)?
+                // A receiver parameter disappears. A cast on the receiver must
+                // keep the value, including in nested casts such as ((this: T): U).
+                if w.k(j)==',' { j+=1 }
+                else if w.k(j)==')' {
+                    let next=j+1
+                    if w.k(next)==':' { next=w.flow_type(next+1,0) ?? 0 }
+                    if next==0 || w.k(next)!='{' {
+                        w.erase(colon,j)?
+                        i=j
+                        continue
+                    }
+                } else { fail .Unsupported }
+                w.erase(name,j)?
+                i=j
+                continue
+            }
+            i=w.flow_annotation(i,colon)?
+            continue
+        }
+        i+=1
+    }
+}
+fn strip_flow(src:[u8],legacy_views:bool) -> std.bytes.Bytes fails { Skip } {
+    let .Ok(s)=try std.text.from_utf8_slice(src) else { fail .Unsupported }
+    let w=scan_source(s,true) ?? tokenize(s,true,true)?
+    let m=edits()
+    w.erase_types(mut m)?
+    if s.contains("codegenNativeComponent") { view_config(mut w,mut m,legacy_views)? }
+    if !m.changes.is_empty() {
+        let t=1u64
+        while t<w.end {
+            let end=w.ts[t].change
+            if end==0 { t+=1; continue }
+            w.ts[t].change=0
+            m.edit(t,end,if w.k(t)==')' && w.k(end)==5 { ")" } else { " " })
+            t=end
+        }
+        m.flow=true
+        return finish_edits(mut w,m,Vec.new<str>())?
+    }
+    let out=std.bytes.Bytes.with_capacity(s.len())
+    out.push_byte(70)
+    let header=w.src[0..w.ts[1].lo].clone().replace("@flow","     ")
+    out.push_str(header)
+    let pos=w.ts[1].lo
+    let i=1u64
+    while i<w.end {
+        let j=w.ts[i].change
+        if j==0 { i+=1; continue }
+        out.push_str(s[pos..w.ts[i].lo])
+        pos=w.ts[j-1].hi
+        if w.k(i)==')' && w.k(j)==5 && s.byte(pos-1)<128 {
+            blank(mut out,s[w.ts[i].lo..pos-1])
+            out.push_byte(')')
+        } else { blank(mut out,s[w.ts[i].lo..pos]) }
+        i=j
+    }
+    out.push_str(s[pos..s.len()])
+    out
+}
+
+test "Flow erasure retains code unit positions after non-BMP types" {
+    let source="// @flow\nconst x: '🪶' = '🪶';"
+    let output=strip_flow(std.bytes.of_str(source),false)?
+    let s=std.text.from_utf8_lossy(output.view_of())
+    assert s=="F//      \nconst x       = '🪶';"
+}

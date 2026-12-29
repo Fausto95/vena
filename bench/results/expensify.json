@@ -1,0 +1,47 @@
+{
+  "revision": "c06878ee70c941a110061b1dc746dfd8b2a8b00a",
+  "worklets": "0.14.1",
+  "files": 10009,
+  "targets": {
+    "ios": {
+      "parsed": 10009,
+      "mapped": 8243,
+      "markerOrEmpty": 1766,
+      "slots": 83772,
+      "memoized": 4838,
+      "factories": 427,
+      "errors": [],
+      "graph": {
+        "reachable": 7671,
+        "generated": 393,
+        "slots": 62167,
+        "resources": 817,
+        "externalSpecifiers": 219,
+        "digest": "e6e31916051e9f627e33e797ae8eedfe337f7b7471564b6eff0514753417a585",
+        "errors": []
+      },
+      "elapsedWithChecksMs": 4068,
+      "digest": "bdbded2e5d6bff7d779735e18a92ab82c34438744b485d90d41200abf4a3be1d"
+    },
+    "android": {
+      "parsed": 10009,
+      "mapped": 8243,
+      "markerOrEmpty": 1766,
+      "slots": 83772,
+      "memoized": 4838,
+      "factories": 427,
+      "errors": [],
+      "graph": {
+        "reachable": 7650,
+        "generated": 379,
+        "slots": 62072,
+        "resources": 817,
+        "externalSpecifiers": 215,
+        "digest": "3d58232866fb960b617c6bdb3300723adbfaba65640c7558a21aea67f0be26c0",
+        "errors": []
+      },
+      "elapsedWithChecksMs": 3307,
+      "digest": "e6ce2101e96f56f25f9c6bbe7d3fbe0225b60aa68e100a6044e9ecd573294373"
+    }
+  }
+}

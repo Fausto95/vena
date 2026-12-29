@@ -1,0 +1,138 @@
+namespace vena
+
+// Expo numbers dependencies in lowered order. A getter for a re-export
+// precedes import setup. An inlined named read belongs at its first use.
+// Keep discovery IDs stable while resolving bindings and splitting aliases.
+fn Module.rank(mut m:Module, slot:u64, position:u64) {
+    if !m.bundle || !m.expo { return }
+    if m.ranks[slot]>position { m.ranks[slot]=position }
+}
+
+// A computed prop can be hoisted ahead of element creation by the
+// React transform. Ignore expressions inside deferred callbacks.
+fn Words.component_use(w:Words,i:u64) -> u64 {
+    // Memoized hook arguments are constructed before the hook call. In
+    // particular, imports inside an options object or callback come first.
+    if w.hook_name(i) && w.k(i+1)=='(' {
+        let start=if w.is_at(i+2,"async") { i+3 } else { i+2 }
+        if w.k(start)=='{' || w.k(start)=='[' || w.k(w.after(start))==5 {
+            return w.ts[i+1].pair
+        }
+    }
+    if i<3 || w.k(i-1)!='(' || !w.jsx_call(i-2) { return i }
+    let close=w.ts[i-1].pair
+    let j=i+1
+    while j<close {
+        let stop=w.closure_end(j)
+        if stop>j { j=stop; continue }
+        if w.k(j)==1 && w.k(j+1)=='(' && !w.jsx_call(j) && !w.hook_name(j) { return close }
+        if w.k(j)=='[' && w.k(j-1)==':' && w.is_at(j-2,"style") { return close }
+        j+=1
+    }
+    i
+}
+
+// Inline-requires moves simple module-scope aliases to their first read.
+// This affects slot numbering only. A reassignment cancels eligibility.
+fn Words.require_use(w:Words,i:u64,close:u64,spec:str) -> u64 {
+    if i<4 || w.ts[i].parent!=0 || w.k(i-1)!='=' || w.k(i-2)!=1 || eager_specifier(spec) { return i }
+    let start=i-3
+    if !w.is_at(start,"const") && !w.is_at(start,"var") && !w.is_at(start,"let") { return i }
+    let end=if w.k(close+1)=='.' && w.k(close+2)==1 { close+3 } else { close+1 }
+    if w.k(end)!=';' && w.k(end)!=',' { return i }
+    let name=w.name(i-2)
+    let use=i
+    for j in end+1..w.end {
+        if !w.is_at(j,name) || w.property(j) { continue }
+        if w.k(j+1)=='=' || w.k(j+1)==8 || w.k(j-1)==8 { return i }
+        if use==i { use=j }
+        if w.is_at(start,"const") { break }
+    }
+    use
+}
+
+fn eager_specifier(spec:str) -> bool {
+    spec=="react" || spec=="React" || spec=="react-native" ||
+    spec=="react/jsx-runtime" || spec=="react/jsx-dev-runtime" || spec=="react-compiler-runtime"
+}
+
+fn Module.order_slots(mut m:Module) {
+    let count=m.ranks.len()
+    if count==0 { return }
+    // Sort (rank, discovery ID) pairs. The low part preserves source order
+    // for several targets at the same position, including dynamic imports.
+    let keys=Vec.with_capacity<u64>(count)
+    let sorted=true
+    for i in 0..count {
+        let rank=m.ranks[i]
+        if i>0 && rank<m.ranks[i-1] { sorted=false }
+        keys.push(rank*count+i)
+    }
+    if sorted {
+        for i in 0..count { m.ranks[i]=i }
+        return
+    }
+    keys.sort()
+    let deps=Vec.with_capacity<Dependency>(count)
+    for i in 0..count {
+        let original=keys[i]%count
+        m.ranks[original]=i
+        deps.push(m.deps[original].clone())
+    }
+    m.deps=deps
+}
+
+// Only compiler-generated fragments carry this marker. Quoted export
+// names use JSON escapes, and source slices never enter this function.
+// Resolve the number before advancing map columns, including 9 -> 10.
+fn Printer.generated(mut p:Printer,text:str,m:Module) {
+    if m.ranks.is_empty() { p.write(text); return }
+    let at=0u64
+    while at<text.len() {
+        let pos=text.find_from("\u{0}",at) ?? text.len()
+        if pos>at { p.write(text[at..pos]) }
+        if pos==text.len() { return }
+        let end=pos+1
+        let slot=0u64
+        while end<text.len() && digit(text.byte(end)) {
+            slot=slot*10+(text.byte(end)-'0').to_u64()
+            end+=1
+        }
+        let id=m.ranks[slot]
+        p.write("_vDeps[$id]")
+        at=end+1
+    }
+}
+
+// Metro context arguments are compile-time literals. Parsing them here
+// respects lexical shadowing of require and ignores comments and strings.
+fn Module.context_call(mut m:Module,w:Words,i:u64) -> u64 fails { Skip } {
+    let end=w.ts[i+3].pair
+    let folder=std.json.encode(w.literal(i+4)?)
+    let recursive=true
+    let regex="/.*/"
+    let mode="sync"
+    let j=i+5
+    if w.k(j)==',' && j+1<end {
+        if !w.is_at(j+1,"true") && !w.is_at(j+1,"false") { fail .Unsupported }
+        recursive=w.is_at(j+1,"true")
+        j+=2
+    }
+    if w.k(j)==',' && j+1<end {
+        if w.k(j+1)!=2 || !w.name(j+1).starts_with("/") { fail .Unsupported }
+        regex=w.name(j+1)
+        j+=2
+    }
+    if w.k(j)==',' && j+1<end {
+        mode=w.literal(j+1)?
+        j+=2
+    }
+    if w.k(j)==',' { j+=1 }
+    if j!=end { fail .Unsupported }
+    let pattern=std.json.encode(regex)
+    let strategy=std.json.encode(mode)
+    let ref=m.ref("vena:context:[$folder,$recursive,$pattern,$strategy]",false,false)
+    m.rank(m.last_slot,2*w.end+2*i+1)
+    m.edit(i,end+1,"require($ref)")
+    end+1
+}

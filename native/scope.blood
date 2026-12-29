@@ -1,0 +1,149 @@
+namespace vena
+
+// Only imported names and require can affect linking. Store lexical lifetimes
+// for shadows of these names. An interval starts at scope entry, so references
+// before a hoisted declaration or in a temporal dead zone remain local.
+@derive(Copy)
+struct Lifetime { begin: u64, end: u64 }
+struct Binding { read: str, spans: Vec<Lifetime>, platform: bool = false, request:u64=0 }
+struct Bindings { names: Map<str,u64>, values: Vec<Binding> }
+
+fn Bindings.add(mut b: Bindings, name: str, value: str, platform: bool) {
+    b.names.insert(name.clone(), b.values.len())
+    b.values.push(Binding { read: value.clone(), platform, spans: Vec.new<Lifetime>() })
+}
+fn Bindings.id(b: Bindings, w: Words, i: u64) -> u64 {
+    if w.k(i) != 1 { return 0 }
+    let a = w.ts[i]
+    b.names.get(w.src[a.lo..a.hi]) ?? 0
+}
+fn Bindings.live(b: Bindings, w: Words, i: u64) -> u64 {
+    let n = b.id(w,i)
+    if n == 0 { return 0 }
+    for span in b.values[n].spans {
+        if i >= span.begin && i < span.end { return 0 }
+    }
+    n
+}
+fn Bindings.shadow(mut b: Bindings, w: Words, i: u64, from: u64, end: u64) {
+    let id = b.id(w,i)
+    if id != 0 && !(from == 0 && b.values[id].platform) { b.values[id].spans.push(Lifetime { begin: from, end }) }
+}
+
+fn Words.until(w: Words, start: u64, end: u64) -> u64 {
+    let i = start
+    let conditional = 0u64
+    while i < end {
+        let c = w.k(i)
+        if c == ',' || c == ';' || c == ')' || c == ']' || c == '}' { break }
+        if c == '?' { conditional += 1 }
+        if c == ':' {
+            if conditional == 0 { break }
+            conditional -= 1
+        }
+        i = w.after(i)
+    }
+    i
+}
+fn Words.pattern(w: Words, start: u64, mut ids: Vec<u64>, depth: u64) fails { Skip } {
+    if depth > 256 { fail .Unsupported }
+    let i = start
+    if w.k(i) == 6 { i += 1 }
+    let k = w.k(i)
+    if k == 1 { ids.push(i); return }
+    if k != '{' && k != '[' && k != '(' { return }
+    let limit = w.ts[i].pair
+    i += 1
+    while i < limit {
+        if w.k(i) == ',' { i += 1; continue }
+        if k == '{' && w.k(w.after(i)) == ':' { i = w.after(i)+1 }
+        w.pattern(i,mut ids,depth+1)?
+        i = w.until(i,limit)+1
+    }
+}
+fn Words.variables(w: Words, start: u64, mut ids: Vec<u64>) fails { Skip } {
+    let i = start
+    while i < w.end {
+        w.pattern(i,mut ids,0)?
+        i = w.after(i)
+        if w.k(i) == '=' { i = w.until(i+1,w.end) }
+        if w.k(i) != ',' { break }
+        i += 1
+    }
+}
+fn Words.extent(w: Words, p: u64) -> u64 {
+    if w.k(p) == '{' { return w.ts[p].pair + 1 }
+    w.until(p,w.end)
+}
+fn Words.enclosing(w: Words, i: u64, local: bool) -> Lifetime {
+    let p = w.ts[i].parent
+    while p > 0 {
+        if w.ts[p].function_body || (local && w.k(p) == '{') { break }
+        if local && w.k(p) == '(' && (w.is_at(p-1,"for") || (p>1 && w.is_at(p-2,"for") && w.is_at(p-1,"await"))) {
+            return Lifetime { begin: p, end: w.extent(w.ts[p].pair + 1) }
+        }
+        p = w.ts[p].parent
+    }
+    Lifetime { begin: p, end: w.ts[p].pair }
+}
+fn Words.scopes(mut w: Words, mut b: Bindings) fails { Skip } {
+    let ids = Vec.new<u64>()
+    let i = 1u64
+    while i < w.end {
+        let k = w.k(i)
+        let prev = w.k(i-1)
+        let span = Lifetime { begin: 0, end: 0 }
+        if k == 5 {
+            let from = if prev == ')' { w.ts[i-1].pair } else { i-1 }
+            span = Lifetime { begin: from, end: w.extent(i+1) }
+            w.pattern(from,mut ids,0)?
+        } else if k == ')' && w.k(i+1) == '{' && (w.ts[i+1].function_body || w.is_at(w.ts[i].pair-1,"catch")) {
+            let from = w.ts[i].pair
+            span = Lifetime { begin: from, end: w.ts[i+1].pair }
+            w.pattern(from,mut ids,0)?
+        } else if k == 1 && !w.dot(i-1) {
+            if (w.is_at(i,"const") || w.is_at(i,"let") || w.is_at(i,"var")) && (w.k(i+1) == 1 || w.k(i+1) == '{' || w.k(i+1) == '[') {
+                w.variables(i+1,mut ids)?
+                span = w.enclosing(i,!w.is_at(i,"var"))
+            } else if (w.is_at(i,"class") || w.is_at(i,"function")) && w.k(i+1) != ':' {
+                let class = w.is_at(i,"class")
+                let name = if w.k(i+1) == '*' { i+2 } else { i+1 }
+                let body = name
+                if class {
+                    while body < w.end && w.k(body) != '{' && w.k(body) != ';' { body = w.after(body) }
+                    if w.k(body) == '{' { w.ts[body].class_body = true }
+                } else {
+                    if w.k(body) == 1 { body += 1 }
+                    body = w.after(body)
+                }
+                if w.k(name) == 1 && !w.is_at(name,"extends") && w.k(body) == '{' {
+                    ids.push(name)
+                    let before = if w.is_at(i-1,"async") && i>1 { w.k(i-2) } else { prev }
+                    if before == '=' || before == '(' || before == ',' || before == ':' || before == '[' || before == '?' || before == 5 || w.is_at(i-1,"return") {
+                        span = Lifetime { begin: name, end: w.ts[body].pair }
+                    } else { span = w.enclosing(i,true) }
+                }
+            }
+        }
+        if ids.len() != 0 {
+            for id in ids { b.shadow(w,id,span.begin,span.end) }
+            ids.clear()
+        }
+        i += 1
+    }
+}
+fn Words.property(w: Words, i: u64) -> bool {
+    if w.dot(i-1) { return true }
+    let p = w.ts[i].parent
+    let before = w.k(i-1)
+    let next = w.k(i+1)
+    let first = before == '{' || before == ',' || before == ';' || w.ts[p].class_body && w.is_at(i-1,"static")
+    if next == ':' && (first || before == 0 || before == '}') { return true }
+    if w.k(p) == '{' && next == '(' && w.k(w.ts[i+1].pair+1) == '{' &&
+       (first || before == '*' || before == '}' || w.is_at(i-1,"get") || w.is_at(i-1,"set") || w.is_at(i-1,"async")) { return true }
+    if w.ts[p].class_body && first && (next == '=' || next == ';') { return true }
+    w.is_at(i-1,"break") || w.is_at(i-1,"continue")
+}
+fn Words.shorthand(w: Words, i: u64) -> bool {
+    w.k(w.ts[i].parent) == '{' && (w.k(i-1) == '{' || w.k(i-1) == ',') && (w.k(i+1) == '}' || w.k(i+1) == ',')
+}

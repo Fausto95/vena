@@ -1,0 +1,38 @@
+{
+  "tests": {
+    "blood": 6,
+    "unit": 18,
+    "integration": 2
+  },
+  "guard": "test/without-swc.cjs",
+  "bundles": {
+    "ios": {
+      "modules": 7810,
+      "edges": 31126,
+      "bytes": 58013931,
+      "sha256": "dd56a499921515e13a90c5f637b495f401a1208fc661ea8893945a3e4e59925f",
+      "map": "4e76290419d0ba0ffa3846f9667d7dd733d5caec2e8a13fb39e9ae47692592e8",
+      "blood": 50,
+      "worker": 7760,
+      "bloodSourceBytes": 10496619,
+      "restored": false,
+      "snapshotSaved": true,
+      "nativeCacheHits": 0,
+      "verifiedSnapshotHit": true
+    },
+    "android": {
+      "modules": 7802,
+      "edges": 31126,
+      "bytes": 58051410,
+      "sha256": "10d1dfd5c056753d39e0176f2f44d601c9bd014d50d8b3c30848e404318d7a2d",
+      "map": "97b4374dcea6c78a70551c08bd1e4c9e620614a312a5da16ed7355152d9cd062",
+      "blood": 50,
+      "worker": 7752,
+      "bloodSourceBytes": 10496619,
+      "restored": false,
+      "snapshotSaved": true,
+      "nativeCacheHits": 0,
+      "verifiedSnapshotHit": true
+    }
+  }
+}

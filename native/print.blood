@@ -1,0 +1,167 @@
+namespace vena
+
+// Track byte offsets in the input and UTF-16 columns in both streams.
+// Prologue records carry the original location of each import or export.
+struct Position { row: u64 = 0, col: u64 = 0, pos: u64 = 0 }
+fn Position.advance(mut p: Position, s: str) {
+    let i = 0u64
+    while i < s.len() {
+        let c = s.byte(i)
+        if c == '\n' || c == '\r' {
+            if c == '\r' && byte(s,i+1) == '\n' { i += 1 }
+            p.row += 1
+            p.col = 0
+        } else if c == 226 && byte(s,i+1) == 128 && (byte(s,i+2) == 168 || byte(s,i+2) == 169) {
+            i += 2
+            p.row += 1
+            p.col = 0
+        } else if c < 128 || c >= 192 {
+            p.col += if c >= 240 { 2u64 } else { 1u64 }
+        }
+        i += 1
+    }
+    p.pos += s.len()
+}
+struct Printer {
+    js: std.bytes.Bytes, vlq: std.bytes.Bytes, maps: bool
+    src: Position, dst: Position, last: Position
+    column: u64 = 0, emitted: bool = false
+}
+fn Printer.write(mut p: Printer, text: str) {
+    p.js.push_str(text)
+    if p.maps {
+        let start = p.dst.row
+        p.dst.advance(text)
+        if start != p.dst.row {
+            for _i in start..p.dst.row { p.vlq.push_byte(';') }
+            p.column = 0
+            p.emitted = false
+        }
+    }
+}
+fn Printer.mark(mut p: Printer, s: str, offset: u64) {
+    if !p.maps { return }
+    if offset < p.src.pos { p.src = Position {} }
+    p.src.advance(s[p.src.pos..offset])
+    if p.emitted { p.vlq.push_byte(',') }
+    encode_delta(mut p.vlq,p.column,p.dst.col)
+    p.vlq.push_byte('A')
+    encode_delta(mut p.vlq,p.last.row,p.src.row)
+    encode_delta(mut p.vlq,p.last.col,p.src.col)
+    p.last.row = p.src.row
+    p.last.col = p.src.col
+    p.column = p.dst.col
+    p.emitted = true
+}
+
+fn Printer.render(mut p: Printer, m: Module, w: Words) {
+    if m.alias != "" { p.write("\"use strict\";var ${m.alias}=require;") }
+    if m.wrapped { p.write("\"use strict\";{") }
+    if m.esm {
+        // Even "export {}" emits an ES module marker.
+        p.mark(w.src,w.ts[1].lo)
+        p.write("\"use strict\";Object.defineProperty(exports,\"__esModule\",{value:true});") }
+    for line in m.exports {
+        if line.text != "" { p.mark(w.src,w.ts[line.source].lo); p.generated(line.text,m) }
+    }
+    for line in m.imports {
+        if line.text != "" { p.mark(w.src,w.ts[line.source].lo); p.generated(line.text,m) }
+    }
+    if p.js.len() > 0 { p.write("\n") }
+    let i = 1u64
+    let at = 0u64
+    if m.flow {
+        at=w.ts[1].lo
+        p.write(w.src[0..at].clone().replace("@flow","     "))
+    }
+    while i < w.end {
+        let tok = w.ts[i]
+        if tok.before != 0 || tok.change != 0 || p.maps {
+            if tok.lo > at { p.write(w.src[at..tok.lo]) }
+            at = tok.lo
+            if tok.before != 0 { p.mark(w.src,at); p.generated(m.changes[tok.before-1].text,m) }
+            if tok.change != 0 {
+                let edit = m.changes[tok.change-1]
+                if edit.text != "" {
+                    p.mark(w.src,at)
+                    p.generated(edit.text,m)
+                }
+                at = w.ts[edit.end-1].hi
+                if edit.text == "" && w.is_at(i,"export") && w.k(i+1) != '{' && w.k(i+1) != '*' {
+                    at = w.ts[edit.end].lo
+                }
+                i = edit.end
+                continue
+            }
+            p.mark(w.src,at)
+        }
+        i += 1
+    }
+    let tail=w.ts[w.end].before
+    if tail!=0 { p.generated(m.changes[tail-1].text,m) }
+    if at < w.src.len() { p.write(w.src[at..w.src.len()]) }
+    if m.wrapped { p.write("\n}") }
+}
+
+// flags, NUL-terminated file and worklet directory, then printed JavaScript.
+// Reply: length-prefixed dependency JSON and mappings, followed by code.
+fn rewrite(src: [u8]) -> std.bytes.Bytes fails { Skip } { rewrite_module(src,false,false,false)? }
+fn rewrite_module(src:[u8], prune:bool, alias:bool, react:bool) -> std.bytes.Bytes fails { Skip } {
+    rewrite_mode(src,prune,alias,react,0)?
+}
+
+fn rewrite_mode(src:[u8], prune:bool, alias:bool, react:bool, mode:u32) -> std.bytes.Bytes fails { Skip } {
+    if src.len() < 3 { fail .Unsupported }
+    let flags = src[0]
+    let .Ok(s) = try std.text.from_utf8_slice(src[1..src.len()]) else { fail .Unsupported }
+    let a = 0u64
+    while a < s.len() && s.byte(a) != 0 { a += 1 }
+    let b = a+1
+    while b < s.len() && s.byte(b) != 0 { b += 1 }
+    if b >= s.len() { fail .Unsupported }
+    let platform = if flags & 16 != 0 { "ios" } else if flags & 32 != 0 { "android" } else { "" }
+    let m = Module {
+        react, compile_all:mode==1, annotations_only:mode==2, bundle: flags & 1 != 0, expo: flags & 2 != 0, vendor: flags & 8 != 0, platform,
+        file: s[0..a].clone(), worklets: s[a+1..b].clone(),
+        deps: Vec.new<Dependency>(), ranks:Vec.new<u64>(), changes: Vec.new<Change>(), exports: Vec.new<Prolog>(), imports: Vec.new<Prolog>()
+    }
+    let start = b+1
+    if alias {
+        let j=start
+        while j<s.len() && s.byte(j)!=0 { j+=1 }
+        if j>=s.len() { fail .Unsupported }
+        m.app_path=s[start..j].clone()
+        start=j+1
+        b=j
+    }
+    if flags & 128 != 0 || prune {
+        while start < s.len() && s.byte(start) != 0 { start += 1 }
+        if start >= s.len() { fail .Unsupported }
+        if !prune && uses_react_hooks(s[b+1..start]) {
+            m.esm = true
+            let arg=m.ref("react",true,false)
+            m.rank(m.last_slot,0)
+            m.imports.push(Prolog { source: 1, text: "require($arg);" })
+        }
+        start += 1
+    }
+    let w = scan_js(s[start..s.len()].clone())?
+    if prune { m.plan(mut w,s[b+1..start-1].clone())? } else { m.plan(mut w,"")? }
+    let output = std.bytes.Bytes.new()
+    if m.changes.is_empty() && !m.esm && !m.wrapped && (m.platform != "" || flags & 64 != 0) {
+        output.push_byte('N')
+        output.push_str(std.json.encode(m.deps))
+        return output
+    }
+    let p = Printer { js: std.bytes.Bytes.with_capacity(s.len()), vlq: std.bytes.Bytes.new(), maps: flags & 4 != 0,
+        src: Position {}, dst: Position {}, last: Position {} }
+    p.render(m,w)
+    let json = std.json.encode(m.deps)
+    output.push_byte('M')
+    output.push_u32_le(json.len().to_u32())
+    output.push_str(json)
+    output.push_u32_le(p.vlq.len().to_u32())
+    output.push_bytes(p.vlq.view_of())
+    output.push_bytes(p.js.view_of())
+    output
+}

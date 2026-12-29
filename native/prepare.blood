@@ -1,0 +1,102 @@
+namespace vena
+
+// Typed front-end edits share the module printer and its UTF-16 mappings.
+// Replacing tokens, rather than interpolating into the source by line,
+// preserves comments, literal contents and unrelated bindings.
+fn edits() -> Module {
+    Module { bundle:false, expo:false, vendor:false, platform:"", file:"", worklets:"",
+        deps:Vec.new<Dependency>(), ranks:Vec.new<u64>(), changes:Vec.new<Change>(), exports:Vec.new<Prolog>(), imports:Vec.new<Prolog>() }
+}
+fn finish_edits(mut w: Words, m: Module, ids: Vec<str>) -> std.bytes.Bytes fails { Skip } {
+    let output = std.bytes.Bytes.new()
+    if m.changes.is_empty() && m.imports.is_empty() {
+        output.push_byte('N')
+        return output
+    }
+    for i in 0..m.changes.len() {
+        let c = m.changes[i]
+        if c.start == 0 || c.start >= c.end || c.end > w.end || w.ts[c.start].change != 0 { fail .Unsupported }
+        w.ts[c.start].change=i+1
+    }
+    let p = Printer { js:std.bytes.Bytes.with_capacity(w.src.len()), vlq:std.bytes.Bytes.new(), maps:true,
+        src: Position {},dst: Position {},last: Position {} }
+    p.render(m,w)
+    let json = std.json.encode(ids)
+    output.push_byte('M')
+    output.push_u32_le(json.len().to_u32())
+    output.push_str(json)
+    output.push_u32_le(p.vlq.len().to_u32())
+    output.push_bytes(p.vlq.view_of())
+    output.push_bytes(p.js.view_of())
+    output
+}
+
+// React Compiler 1.0 bails out for a conditional value within a guarded
+// block. Functions defined inside the block have their own exception region.
+fn Words.conditional_try(w: Words, open: u64) -> bool {
+    let i = open+1
+    let end = w.ts[open].pair
+    while i < end {
+        let k = w.k(i)
+        if k == 5 {
+            i = w.extent(i+1)
+            continue
+        }
+        if k == '{' && w.ts[i].function_body { i = w.after(i); continue }
+        if k == 7 || k == 9 || (k == '?' && w.k(i+1) != ':') ||
+           ((k == '&' || k == '|') && w.k(i+1) == k && w.ts[i].hi == w.ts[i+1].lo) { return true }
+        i += 1
+    }
+    false
+}
+fn prepare(src:[u8],op:u32) -> std.bytes.Bytes fails { Skip } {
+    if src.len()<1 { fail .Unsupported }
+    let .Ok(s)=try std.text.from_utf8_slice(src[1..src.len()]) else { fail .Unsupported }
+    let w=tokenize(s,true,op==16)?
+    let m=edits()
+    let ids=Vec.new<str>()
+    if op==19 { view_config(mut w,mut m,src[0]==1)? }
+    if op==16 { expand_macros(w,mut m,mut ids)?; if src[0]==1 { hoist_projection(w,mut m)? } }
+    finish_edits(mut w,m,ids)?
+}
+
+
+// Lift only capture-free projection callbacks. A worklet executing on the
+// UI runtime cannot require the generated file from inside another factory.
+fn hoist_projection(w:Words,mut m:Module) fails { Skip } {
+    let count=0u64
+    let lifted=""
+    for i in 2..w.end {
+        if !w.is_at(i,"map") || !w.dot(i-1) || w.k(i+1)!='(' || w.k(i+2)!='(' { continue }
+        let arrow=w.after(i+2)
+        if w.k(arrow)!=5 || w.k(arrow+1)!='{' || w.k(arrow+2)!=3 || w.literal(arrow+2)?!="worklet" { continue }
+        let j=arrow+3
+        if w.k(j)==';' { j+=1 }
+        if !w.is_at(j,"return") || w.k(j+1)!=1 { continue }
+        let end=w.ts[arrow+1].pair
+        if !(j+2==end || (j+3==end && w.k(j+2)==';')) { continue }
+        let param=w.name(j+1)
+        let found=false
+        let n=i+3
+        while n<arrow-1 {
+            if w.k(n)!=1 || (w.k(n+1)!=',' && w.k(n+1)!=')') { found=false; break }
+            if w.is_at(n,param) { found=true }
+            n+=2
+        }
+        if !found { continue }
+        let name=w.fresh("_vProjection$count")
+        let expr=w.raw(i+2,end+1)?
+        lifted.push("const $name=$expr;\n")
+        m.edit(i+2,end+1,name)
+        count+=1
+    }
+    if count==0 { return }
+    let i=1u64
+    while i<w.end && (w.static_import(i) || w.k(i)==3) {
+        while i<w.end && w.k(i)!=3 { i=w.after(i) }
+        i=w.terminator(i+1)
+    }
+    if i>=w.end { fail .Unsupported }
+    lifted.push(w.name(i))
+    m.edit(i,i+1,lifted)
+}
